@@ -43,7 +43,7 @@ export default function BlogPage() {
           <span className="section-label">Threat Research</span>
           <h1 className="page-hero-title">The CyberSentinel Intelligence Blog</h1>
           <p className="page-hero-desc">
-            Expert analysis, deep-dive vulnerability research, and security architecture best practices from our global SOC team.
+            Guides to spotting scams, and notes on how CyberSentinel works.
           </p>
         </div>
       </section>

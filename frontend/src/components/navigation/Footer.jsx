@@ -1,41 +1,25 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import NewsletterForm from '../ui/NewsletterForm';
 
 const footerLinks = {
-  'Platform': [
-    { label: 'Threat Intelligence', href: '/solutions#threat-intelligence' },
-    { label: 'Email Security', href: '/solutions#email-security' },
-    { label: 'Endpoint Protection', href: '/solutions#endpoint-protection' },
-    { label: 'Cloud Security', href: '/solutions#cloud-security' },
-    { label: 'Pricing', href: '/pricing' },
-  ],
-  'Products': [
-    { label: 'CyberSentinel Shield', href: '/products#shield' },
-    { label: 'CyberSentinel Eye', href: '/products#eye' },
-    { label: 'CyberSentinel Vault', href: '/products#vault' },
-    { label: 'Platform Overview', href: '/app' },
-  ],
-  'Services': [
-    { label: 'Managed Detection & Response', href: '/services#mdr' },
-    { label: 'Penetration Testing', href: '/services#pen-testing' },
-    { label: 'Incident Response', href: '/services#incident-response' },
-    { label: 'Security Consulting', href: '/services#consulting' },
-    { label: 'Security Training', href: '/services#training' },
+  'Scanners': [
+    { label: 'URL scanner', href: '/solutions#url-scanner' },
+    { label: 'Gmail protection', href: '/solutions#email-security' },
+    { label: 'Message analyzer', href: '/solutions#message-analyzer' },
+    { label: 'File scanner', href: '/solutions#file-scanner' },
+    { label: 'Phone lookup', href: '/solutions#phone-lookup' },
   ],
   'Resources': [
     { label: 'Blog', href: '/blog' },
-    { label: 'Case Studies', href: '/case-studies' },
     { label: 'Documentation', href: '/docs' },
     { label: 'FAQ', href: '/faq' },
-    { label: 'Resources Hub', href: '/resources' },
+    { label: 'Resources hub', href: '/resources' },
   ],
-  'Company': [
-    { label: 'About Us', href: '/about' },
-    { label: 'Careers', href: '/careers' },
+  'Project': [
+    { label: 'About', href: '/about' },
+    { label: 'Trust', href: '/trust' },
+    { label: 'Pricing demo', href: '/pricing' },
     { label: 'Contact', href: '/contact' },
-    { label: 'Trust Center', href: '/trust' },
-    { label: 'Partners', href: '/contact#partners' },
   ],
 };
 
@@ -52,19 +36,6 @@ const legalLinks = [
 export default function Footer() {
   return (
     <footer className="pub-footer" role="contentinfo">
-      {/* Newsletter Section */}
-      <div className="footer-newsletter">
-        <div className="footer-newsletter-inner">
-          <div className="footer-newsletter-text">
-            <h3 className="footer-newsletter-title">Stay Ahead of Emerging Threats</h3>
-            <p className="footer-newsletter-desc">Get weekly threat intelligence briefings, security research, and product updates delivered to your inbox.</p>
-          </div>
-          <div className="footer-newsletter-form">
-            <NewsletterForm variant="footer" />
-          </div>
-        </div>
-      </div>
-
       {/* Main Footer Grid */}
       <div className="footer-main">
         <div className="footer-main-inner">
@@ -75,13 +46,8 @@ export default function Footer() {
               <span className="footer-logo-text">CyberSentinel</span>
             </Link>
             <p className="footer-brand-desc">
-              Enterprise cybersecurity platform providing AI-powered threat intelligence, endpoint protection, and managed detection & response services.
+              A student project that checks suspicious links, messages, files and screenshots, and shows its evidence.
             </p>
-            <div className="footer-certifications">
-              <span className="footer-cert">SOC 2</span>
-              <span className="footer-cert">ISO 27001</span>
-              <span className="footer-cert">FedRAMP</span>
-            </div>
             <div className="footer-social">
               {socialLinks.map(s => (
                 <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" className="footer-social-link" aria-label={`Follow us on ${s.name}`} title={s.name}>
@@ -110,7 +76,7 @@ export default function Footer() {
       {/* Bottom Bar */}
       <div className="footer-bottom">
         <div className="footer-bottom-inner">
-          <p className="footer-copyright">© {new Date().getFullYear()} CyberSentinel, Inc. All rights reserved.</p>
+          <p className="footer-copyright">© {new Date().getFullYear()} CyberSentinel, an MCA student project</p>
           <nav className="footer-legal" aria-label="Legal links">
             {legalLinks.map(link => (
               <Link key={link.href} to={link.href} className="footer-legal-link">{link.label}</Link>

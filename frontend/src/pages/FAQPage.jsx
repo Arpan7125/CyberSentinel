@@ -32,7 +32,7 @@ export default function FAQPage() {
     <>
       <SEOHead
         title="Frequently Asked Questions"
-        description="Find answers to common questions about CyberSentinel platforms, EDR products, pricing subscriptions, compliance, and SOC supports."
+        description="Answers to common questions about CyberSentinel, its scanners and your data."
         path="/faq"
         structuredData={schemas.faqPage(
           // `faqItems` never existed — this threw a ReferenceError and took the
@@ -49,7 +49,7 @@ export default function FAQPage() {
           <span className="section-label">FAQ</span>
           <h1 className="page-hero-title">Frequently Asked Questions</h1>
           <p className="page-hero-desc">
-            Find answers to common questions regarding CyberSentinel's platform capabilities, compliance, billing, and support options.
+            How the scanners work, what happens to your data and how to get help.
           </p>
         </div>
       </section>

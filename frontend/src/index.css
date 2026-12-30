@@ -2155,3 +2155,47 @@ a.btn-pub,
     min-width: 0;
   }
 }
+
+/* ── 3D hero and scroll depth ─────────────────────────────────────────
+   Transform and opacity only, so it stays on the compositor. Everything here
+   is off under reduced motion, where the content simply appears. */
+.hero-visual { position: relative; }
+/* Keeps the copy above the sphere where the two overlap. */
+.hero-text { position: relative; z-index: 2; }
+.scan-sphere {
+  position: absolute; left: 50%; top: 50%; z-index: 0;
+  width: min(780px, 164%); aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  /* Fades out before the hero clips it. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(50% + 150px), transparent calc(50% + 240px));
+  mask-image: linear-gradient(to bottom, #000 calc(50% + 150px), transparent calc(50% + 240px));
+}
+.hero-visual .hero-console { z-index: 2; }
+
+@media (max-width: 1024px) {
+  .scan-sphere { width: min(680px, 150vw); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-visual.scroll-hidden { transform: perspective(1200px) translate3d(60px, 0, -260px) rotateY(-34deg) rotateX(10deg); }
+  .hero-visual.scroll-visible { transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg); transition-duration: 1.1s; }
+
+  .depth-in > .scroll-hidden { transform: perspective(1100px) translate3d(0, 60px, -180px) rotateX(-24deg); }
+  .depth-in > .scroll-visible { transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg); transition-duration: .85s; }
+
+  /* A light bar passing down the sample scan. */
+  .hc-beam {
+    position: absolute; inset: 0 0 auto; height: 90px; z-index: 2; pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--accent-soft) 80%, var(--accent));
+    background-size: 100% 100%;
+    opacity: 0;
+    animation: hcBeam 7s cubic-bezier(.45, 0, .55, 1) 1.2s infinite;
+  }
+  @keyframes hcBeam {
+    0% { transform: translateY(-90px); opacity: 0; }
+    6% { opacity: .55; }
+    30% { opacity: .55; }
+    36%, 100% { transform: translateY(460px); opacity: 0; }
+  }
+}

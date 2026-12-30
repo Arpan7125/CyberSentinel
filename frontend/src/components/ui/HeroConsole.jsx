@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, CalendarClock, FileSearch, ScanLine, ShieldOff } from 'lucide-react';
+import { AlertTriangle, FileSearch, ScanLine, ShieldOff, TextSearch } from 'lucide-react';
 import Tilt3D from './Tilt3D';
 
 /**
@@ -35,22 +35,22 @@ const URL_PARTS = [
 
 const EVIDENCE = [
   {
-    icon: <CalendarClock size={13} />,
-    label: 'Registered',
-    value: '4 days ago',
-    weight: 'high',
+    icon: <TextSearch size={13} />,
+    label: 'Path keyword',
+    value: 'login',
+    weight: 'medium',
   },
   {
     icon: <FileSearch size={13} />,
     label: 'Brand name',
-    value: 'in a subdomain',
+    value: 'outside its own domain',
     weight: 'critical',
   },
   {
     icon: <ShieldOff size={13} />,
-    label: 'Certificate',
-    value: 'none presented',
-    weight: 'high',
+    label: 'Connection',
+    value: 'HTTP, not HTTPS',
+    weight: 'medium',
   },
 ];
 
@@ -58,6 +58,7 @@ export default function HeroConsole() {
   return (
     <Tilt3D className="hero-console" max={6} scale={1.01}>
       <span className="tilt-3d-sheen" aria-hidden="true" />
+      <span className="hc-beam" aria-hidden="true" />
 
       <div className="hero-console-body" data-depth="1">
         <div className="hc-head">
@@ -96,11 +97,11 @@ export default function HeroConsole() {
         <div className="hero-console-verdict">
           <span className="hc-verdict-icon" aria-hidden="true"><AlertTriangle size={18} /></span>
           <div className="hc-verdict-text">
-            <strong>Phishing &mdash; credential harvesting</strong>
-            <em>Imitates a bank sign-in to capture the password you type.</em>
+            <strong>Critical: likely phishing</strong>
+            <em>Uses a bank's name on a domain the bank does not own.</em>
           </div>
           <span className="hc-score">
-            <b>92</b>
+            <b>90</b>
             <i>risk</i>
           </span>
         </div>

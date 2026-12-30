@@ -143,8 +143,6 @@ def analyze_url(url_string):
         "ip_address_host": False,
         "brand_spoofing": False,
         "spoofed_brand": None,
-        "whoisAge": "3 Days Old (Recent Registration)",
-        "ipLocation": "US East (Ashburn / AWS)"
     }
 
     # Initial risk points
@@ -286,7 +284,7 @@ def analyze_url(url_string):
         ]
     else:
         recommendations = [
-            "This URL appears to be safe.",
+            "No warning signs were found in this URL. That is not a guarantee it is safe.",
             "Always check the browser address bar to ensure you are on the correct site.",
             "Check for HTTPS connection indicators (padlock icon) before submitting any forms."
         ]

@@ -6,7 +6,7 @@ export default function ResponsibleDisclosurePage() {
     <>
       <SEOHead
         title="Responsible Disclosure"
-        description="Submit vulnerabilities found in CyberSentinel platforms. Review guidelines, scope, and reward structures."
+        description="Submit vulnerabilities found in CyberSentinel platforms. There is no paid bounty."
         path="/responsible-disclosure"
         structuredData={schemas.webpage('Disclosure Policy', 'Responsible vulnerability reporting guidelines.', '/responsible-disclosure')}
       />
@@ -23,12 +23,12 @@ export default function ResponsibleDisclosurePage() {
           <div className="glass-card" style={{ padding: 36, display: 'flex', flexDirection: 'column', gap: 20 }}>
             <h3 style={{ fontSize: 18, fontWeight: 800 }}>1. Reporting Guidelines</h3>
             <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-              If you discover a vulnerability in CyberSentinel software or server systems, please email your proof-of-concept logs immediately to security@cybersentinel.ai. Give us at least 48 hours to patch the bug before publishing details.
+              If you discover a vulnerability in CyberSentinel software or server systems, please report it through the contact form and leave a way to reach you. This is a student project with no paid bounty, so please give us reasonable time to fix it before publishing details.
             </p>
 
             <h3 style={{ fontSize: 18, fontWeight: 800 }}>2. Out of Scope Assessments</h3>
             <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-              Social engineering attacks targeting employees, physical data center intrusion attempts, and volumetric DDoS checks are strictly out of scope.
+              Social engineering, denial-of-service testing and attacks on our hosting providers are out of scope.
             </p>
           </div>
         </div>

@@ -4,4 +4,4 @@ Disallow: /app/
 Disallow: /api/
 Disallow: /maintenance
 
-Sitemap: https://cybersentinel.ai/sitemap.xml
+Sitemap: https://cybersentinel-beige.vercel.app/sitemap.xml

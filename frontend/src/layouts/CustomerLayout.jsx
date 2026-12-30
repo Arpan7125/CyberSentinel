@@ -4,7 +4,7 @@ import { useAuth } from '../AuthContext';
 import { useNotifications } from '../NotificationContext';
 import Breadcrumbs from '../components/navigation/Breadcrumbs';
 import DataConsentDialog from '../components/ui/DataConsentDialog';
-import { Shield, FileText, KeyRound, Mail, Link2, FolderSearch, Image, Phone, MessageSquare, Globe, Flag, Newspaper, User, Settings, LogOut, PanelLeftClose, PanelLeft, Bell, ShieldCheck } from 'lucide-react';
+import { Shield, FileText, Mail, Link2, FolderSearch, Image, Phone, MessageSquare, Globe, Flag, Newspaper, User, Settings, LogOut, PanelLeftClose, PanelLeft, Bell, ShieldCheck } from 'lucide-react';
 
 const CUSTOMER_NAV = [
   {
@@ -12,7 +12,6 @@ const CUSTOMER_NAV = [
     items: [
       { to: '/dashboard', icon: Shield, label: 'Dashboard', end: true },
       { to: '/dashboard/reports', icon: FileText, label: 'Reports' },
-      { to: '/dashboard/account-security', icon: KeyRound, label: 'Account Checker' },
     ]
   },
   {

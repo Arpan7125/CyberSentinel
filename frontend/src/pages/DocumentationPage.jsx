@@ -4,17 +4,17 @@ import SEOHead, { schemas } from '../utils/seo';
 export default function DocumentationPage() {
   const sections = [
     {
-      title: 'Platform Quick Start',
+      title: 'Run it yourself',
       links: [
-        { label: 'Vite & React Frontend Setup', desc: 'Step-by-step guidance to run Vite local development environments.' },
-        { label: 'Django REST API Configuration', desc: 'Setup local databases, migrate schemas, and test REST endpoints.' }
+        { label: 'Local setup', href: 'https://github.com/Arpan7125/CyberSentinel/blob/master/README.md#local-development', desc: 'Start the Django API and the React front end.' },
+        { label: 'Deployment', href: 'https://github.com/Arpan7125/CyberSentinel/blob/master/DEPLOYMENT.md', desc: 'Deploy the API to Render and the site to Vercel.' }
       ]
     },
     {
-      title: 'API Integrations',
+      title: 'How it works',
       links: [
-        { label: 'OAuth Handshake Workflow', desc: 'Securely sync third-party accounts, like Gmail integration.' },
-        { label: 'Custom Webhooks & REST Alerts', desc: 'Construct developer webhook listeners to pipe alert payloads.' }
+        { label: 'Features and tech stack', href: 'https://github.com/Arpan7125/CyberSentinel/blob/master/README.md#features', desc: 'What each scanner does and what it is built with.' },
+        { label: 'Optional integrations', href: 'https://github.com/Arpan7125/CyberSentinel/blob/master/README.md#configuration', desc: 'VirusTotal, Google, Microsoft and email, and what happens without them.' }
       ]
     }
   ];
@@ -23,7 +23,7 @@ export default function DocumentationPage() {
     <>
       <SEOHead
         title="Documentation"
-        description="Read CyberSentinel platform guidelines, developer API integrations guide, and deployment checklists."
+        description="Setup, deployment and configuration guides for CyberSentinel."
         path="/docs"
         structuredData={schemas.webpage('Documentation', 'CyberSentinel Developer & Platform guides.', '/docs')}
       />
@@ -32,9 +32,9 @@ export default function DocumentationPage() {
       <section className="page-hero">
         <div className="pub-container">
           <span className="section-label">Documentation</span>
-          <h1 className="page-hero-title">Platform Guides & API Reference</h1>
+          <h1 className="page-hero-title">Documentation</h1>
           <p className="page-hero-desc">
-            Explore complete technical guidelines, webhook payload examples, and api credentials configurations guides.
+            The guides live with the code on GitHub.
           </p>
         </div>
       </section>
@@ -49,10 +49,10 @@ export default function DocumentationPage() {
               </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 {sec.links.map((link, idx) => (
-                  <div key={idx} style={{ cursor: 'pointer' }} onClick={() => alert(`Navigating to document: ${link.label}`)}>
+                  <a key={idx} href={link.href} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
                     <h4 style={{ fontSize: 14, fontWeight: 700, color: 'var(--accent)' }}>{link.label}</h4>
                     <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 4 }}>{link.desc}</p>
-                  </div>
+                  </a>
                 ))}
               </div>
             </div>

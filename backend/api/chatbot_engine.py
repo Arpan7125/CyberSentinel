@@ -24,21 +24,21 @@ INTENTS = [
         "name": "compliance_certifications",
         "patterns": [r"\bcompliance\b", r"\bcertif", r"\biso\b", r"\bgdpr\b", r"\bnist\b", r"\bsoc ?2\b", r"\bhipaa\b", r"\bpci\b", r"\bregulat", r"\baudit\b", r"\bstandards?\b"],
         "responses": [
-            "**CyberSentinel Compliance & Certifications:**\n\n- **GDPR** compliant — all EU user data is handled under strict data minimization principles\n- **ISO 27001** aligned security controls across all data processing pipelines\n- **NIST Cybersecurity Framework** adopted for threat detection and incident response\n- **SOC 2 Type II** readiness assessment available for enterprise clients\n- **PCI-DSS** safe — no card data ever stored on CyberSentinel servers\n\nFor a full compliance report or enterprise audit pack, visit our Trust Center or contact our security team."
+            "CyberSentinel is a student project. It **holds no security certifications** and has not been audited, so please don't use it for regulated or confidential data.\n\nWhat it does do:\n\n- Serves the site and API over HTTPS\n- Encrypts phone numbers, organisation names and connected-account tokens before storing them\n- Hashes passwords and API keys\n\nSee the Trust page for details."
         ]
     },
     {
         "name": "pricing",
         "patterns": [r"\bpric", r"\bplan\b", r"\bcost\b", r"\bhow much\b", r"\bsubscri", r"\bfree\b", r"\bpremium\b", r"\bupgrade\b", r"\bbilling\b", r"\bpay\b"],
         "responses": [
-            "**CyberSentinel Plans:**\n\n- **Free Tier** — 10 scans/month, Text & URL scanner, basic threat reports\n- **Pro (₹499/mo)** — Unlimited scans, Email protection, Screenshot analyzer, Phone lookup\n- **Business (₹1499/mo)** — All Pro features + API access, team seats, priority support, compliance exports\n- **Enterprise** — Custom pricing with SLAs, dedicated analyst, SIEM integrations\n\nView full plan details at /pricing or click **View Pricing** below!"
+            'CyberSentinel is a student project, so **nothing is for sale** and no payment is taken. The plans on the pricing page are samples that show how pricing could work.'
         ]
     },
     {
         "name": "book_demo",
         "patterns": [r"\bdemo\b", r"\bbook.*demo\b", r"\bschedule.*demo\b", r"\btrial\b", r"\btry.*platform\b", r"\btest.*platform\b"],
         "responses": [
-            "**Book a Free Demo!**\n\nOur security specialists will walk you through:\n- Live phishing email detection\n- Real-time URL threat analysis\n- Gmail & WhatsApp integration setup\n- Compliance reporting for your organization\n\nClick the **Book a Demo** button below or visit /contact to schedule a session at your convenience!"
+            'You can try it yourself: create an account, then paste a suspicious link into the **URL Scanner** or a message into the **Message Analyzer**. Questions? Use the contact page.'
         ]
     },
     {
@@ -59,7 +59,7 @@ INTENTS = [
         "name": "url_check",
         "patterns": [r"\bcheck.*(url|link|website|site)\b", r"\bsafe.*(url|link|website)\b", r"\b(url|link).*(safe|dangerous|suspicious|legit)\b", r"\bis this link\b", r"\bwebsite.*safe\b"],
         "responses": [
-            "To check if a URL is safe:\n\n1. **Use our Website Scanner** — paste the link for instant WHOIS + AI threat analysis\n2. Look for **HTTPS** — though scammers can get SSL certificates too!\n3. **Check the domain carefully** — 'paypa1.com' ≠ 'paypal.com'\n4. Watch for **URL shorteners** (bit.ly) hiding real destinations\n5. Never click links in unsolicited messages — paste them into our scanner first!"
+            "To check if a URL is safe:\n\n1. **Use our Website Scanner** — paste the link to check it for phishing signs\n2. Look for **HTTPS** — though scammers can get SSL certificates too!\n3. **Check the domain carefully** — 'paypa1.com' ≠ 'paypal.com'\n4. Watch for **URL shorteners** (bit.ly) hiding real destinations\n5. Never click links in unsolicited messages — paste them into our scanner first!"
         ]
     },
     {
@@ -178,14 +178,14 @@ INTENTS = [
         "name": "help",
         "patterns": [r"\bhelp\b", r"\bcan you help\b", r"\bwhat can you do\b", r"\bassistance\b", r"\bwho are you\b", r"\bwhat do you do\b", r"\bfeatures?\b", r"\bcapabilit"],
         "responses": [
-            "I'm **CyberSentinel AI**! Here's what I can help with:\n\n- **Phishing** — detect, report, and understand phishing attacks\n- **URL Scanner** — check if a website is safe\n- **File Scanner** — analyze suspicious downloads\n- **Email Protection** — scan your Gmail inbox\n- **Phone Lookup** — check scam numbers\n- **Compliance** — GDPR, ISO 27001, NIST information\n- **Pricing & Plans** — Free, Pro, Business, Enterprise\n\nJust ask me anything cybersecurity-related!"
+            "I'm **CyberSentinel AI**! Here's what I can help with:\n\n- **Phishing** — detect, report, and understand phishing attacks\n- **URL Scanner** — check if a website is safe\n- **File Scanner** — analyze suspicious downloads\n- **Email Protection** — scan your Gmail inbox\n- **Phone Lookup** — check scam numbers\n- **Your data** — what is stored and how it is protected\n\nJust ask me anything cybersecurity-related!"
         ]
     },
     {
         "name": "smalltalk",
         "patterns": [r"\bhow are you\b", r"\bhow do you do\b", r"\bwhats up\b", r"\bwhat's up\b", r"\bawesome\b", r"\bcool\b", r"\bthanks\b", r"\bthank you\b", r"\bgreat\b", r"\bgood\b"],
         "responses": [
-            "I'm operating at 100% threat-detection capacity! What cybersecurity topic would you like to explore next?",
+            "Doing well, thanks! What cybersecurity topic would you like to explore next?",
             "Always a pleasure to assist! Got any suspicious emails or URLs for me to scan?"
         ]
     },
@@ -193,8 +193,8 @@ INTENTS = [
         "name": "fallback",
         "patterns": [],
         "responses": [
-            "I'm not entirely sure about that specific topic. I specialize in cybersecurity — ask me about phishing, passwords, scams, malware, compliance, or how to use our scanners!",
-            "That's outside my current knowledge base. Try asking about phishing detection, 2FA, URL scanning, or our pricing plans!",
+            "I'm not entirely sure about that specific topic. I specialize in cybersecurity — ask me about phishing, passwords, scams, malware, or how to use our scanners!",
+            "That's outside my current knowledge base. Try asking about phishing detection, 2FA, or URL scanning!",
         ]
     }
 ]

@@ -28,7 +28,7 @@ export default function TermsPage() {
 
             <h3 style={{ fontSize: 18, fontWeight: 800 }}>2. Plan Subscriptions billing</h3>
             <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-              Billing follows pricing tiers calculations. Pro-rated billing calculations apply automatically when adding user seats during active subscription cycles.
+              CyberSentinel is a student project. The plans shown on the site are samples, and no payment is taken. Results are a decision aid and come with no warranty.
             </p>
           </div>
         </div>

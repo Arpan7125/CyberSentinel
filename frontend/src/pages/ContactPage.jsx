@@ -1,6 +1,6 @@
 import React from 'react';
 import SEOHead, { schemas } from '../utils/seo';
-import { useForm, FormInput, FormTextArea, FormSelect, FormCheckbox, SubmitButton, FormStatus } from '../components/ui/FormComponents';
+import { useForm, FormInput, FormTextArea, FormSelect, SubmitButton, FormStatus } from '../components/ui/FormComponents';
 import { validateEmail } from '../utils/validation';
 
 export default function ContactPage() {
@@ -51,8 +51,8 @@ export default function ContactPage() {
   };
 
   const interestOptions = [
-    { value: 'Book a Demo', label: 'Schedule Product Demo' },
-    { value: 'Enterprise Pricing', label: 'Enterprise Custom Pricing' },
+    { value: 'Project Question', label: 'Question about the project' },
+    { value: 'Wrong Result', label: 'A scan result looks wrong' },
     { value: 'General Support', label: 'General Help & Support' }
   ];
 
@@ -60,7 +60,7 @@ export default function ContactPage() {
     <>
       <SEOHead
         title="Contact Us"
-        description="Book a demo or contact CyberSentinel sales and support teams. Protect your organization with enterprise-grade cybersecurity."
+        description="Ask a question about the CyberSentinel project, or report a problem."
         path="/contact"
         structuredData={schemas.webpage('Contact', 'Get in touch with CyberSentinel teams.', '/contact')}
       />
@@ -69,9 +69,9 @@ export default function ContactPage() {
       <section className="page-hero">
         <div className="pub-container">
           <span className="section-label">Get in Touch</span>
-          <h1 className="page-hero-title">Connect with Our SOC Security Experts</h1>
+          <h1 className="page-hero-title">Contact the project</h1>
           <p className="page-hero-desc">
-            Submit a query to book a product demo, request enterprise contract pricing tables, or get support.
+            Ask about the project, report a wrong result, or get help.
           </p>
         </div>
       </section>
@@ -82,7 +82,7 @@ export default function ContactPage() {
           
           {/* Form Card */}
           <div className="glass-card" style={{ padding: 32 }}>
-            <h3 className="section-title" style={{ marginBottom: 20 }}>Send an Incident Query</h3>
+            <h3 className="section-title" style={{ marginBottom: 20 }}>Send a message</h3>
             <FormStatus type={status.type} message={status.message} />
 
             <form onSubmit={(e) => { e.preventDefault(); handleSubmit(onSubmit); }} style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 12 }}>
@@ -97,7 +97,7 @@ export default function ContactPage() {
                   required
                 />
                 <FormInput
-                  label="Work Email Address"
+                  label="Email address"
                   id="email"
                   name="email"
                   type="email"
@@ -136,14 +136,6 @@ export default function ContactPage() {
                 required
               />
 
-              <FormCheckbox
-                label="Opt-in to weekly Threat Intelligence briefings newsletter updates"
-                id="subscribe"
-                name="subscribe"
-                checked={values.subscribe}
-                onChange={handleChange}
-              />
-
               <SubmitButton loading={loading}>Submit Request</SubmitButton>
             </form>
           </div>
@@ -151,26 +143,17 @@ export default function ContactPage() {
           {/* Contact Details Card */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <div className="glass-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <h3 style={{ fontSize: 16, fontWeight: 700 }}>Global Headquarters</h3>
+              <h3 style={{ fontSize: 16, fontWeight: 700 }}>About this project</h3>
               <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                200 Sentinel Plaza, Suite 1500<br />
-                San Francisco, CA 94105<br />
-                United States
-              </p>
-            </div>
-
-            <div className="glass-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <h3 style={{ fontSize: 16, fontWeight: 700 }}>Sales & Inquiries</h3>
-              <p style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>
-                Email: sales@cybersentinel.ai<br />
-                Phone: +1 (800) 736-8463
+                CyberSentinel is a student project. The code is on{' '}
+                <a href="https://github.com/Arpan7125/CyberSentinel" target="_blank" rel="noopener noreferrer">GitHub</a>.
               </p>
             </div>
 
             <div className="glass-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <h3 style={{ fontSize: 16, fontWeight: 700 }}>Responsible Disclosure</h3>
               <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                If you believe you have identified a vulnerability on our platform, please refer to our <a href="/responsible-disclosure">Responsible Disclosure Policy</a> page.
+                Found a vulnerability? See the <a href="/responsible-disclosure">Responsible Disclosure Policy</a> page.
               </p>
             </div>
           </div>

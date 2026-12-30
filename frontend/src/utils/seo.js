@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 const SITE_NAME = 'CyberSentinel';
-const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://cybersentinel.ai';
+const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://cybersentinel-beige.vercel.app';
 
 /**
  * SEOHead — Updates document <head> meta tags for the current page.
@@ -18,7 +18,7 @@ const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://cybersentinel.ai';
 export default function SEOHead({ title, description, path = '', image, type = 'website', structuredData }) {
   useEffect(() => {
     // Title
-    const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — Enterprise Cybersecurity Platform`;
+    const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — Check it before you click it`;
     document.title = fullTitle;
 
     // Helper to set or create a meta tag
@@ -33,7 +33,7 @@ export default function SEOHead({ title, description, path = '', image, type = '
     };
 
     // Standard meta
-    setMeta('name', 'description', description || 'CyberSentinel delivers enterprise-grade cybersecurity solutions including threat intelligence, endpoint protection, and managed detection & response.');
+    setMeta('name', 'description', description || 'Check suspicious links, messages, files and screenshots, and see the evidence behind every verdict.');
 
     // Canonical URL
     const canonicalUrl = `${SITE_URL}${path}`;
@@ -85,32 +85,13 @@ export default function SEOHead({ title, description, path = '', image, type = '
  * Pre-built structured data generators for common page types.
  */
 export const schemas = {
-  organization: () => ({
+  application: () => ({
     '@context': 'https://schema.org',
-    '@type': 'Organization',
+    '@type': 'WebApplication',
     name: 'CyberSentinel',
     url: SITE_URL,
-    logo: `${SITE_URL}/logo.png`,
-    description: 'Enterprise cybersecurity platform providing threat intelligence, endpoint protection, and managed detection & response services.',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: '200 Sentinel Plaza, Suite 1500',
-      addressLocality: 'San Francisco',
-      addressRegion: 'CA',
-      postalCode: '94105',
-      addressCountry: 'US',
-    },
-    contactPoint: {
-      '@type': 'ContactPoint',
-      telephone: '+1-800-SENTINEL',
-      contactType: 'sales',
-      availableLanguage: ['English'],
-    },
-    sameAs: [
-      'https://twitter.com/cybersentinel',
-      'https://linkedin.com/company/cybersentinel',
-      'https://github.com/cybersentinel',
-    ],
+    applicationCategory: 'SecurityApplication',
+    description: 'A student project that checks suspicious links, messages, files and screenshots, and shows the evidence behind each verdict.',
   }),
 
   webpage: (name, description, url) => ({

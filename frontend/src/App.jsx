@@ -20,16 +20,11 @@ const AdminWorkspaceLayout = lazy(() => import('./components/admin/AdminWorkspac
 const HomePage = lazy(() => import('./pages/HomePage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const SolutionsPage = lazy(() => import('./pages/SolutionsPage'));
-const ServicesPage = lazy(() => import('./pages/ServicesPage'));
-const ProductsPage = lazy(() => import('./pages/ProductsPage'));
-const IndustriesPage = lazy(() => import('./pages/IndustriesPage'));
 const PricingPage = lazy(() => import('./pages/PricingPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const BlogPage = lazy(() => import('./pages/BlogPage'));
 const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
 const ResourcesPage = lazy(() => import('./pages/ResourcesPage'));
-const CaseStudiesPage = lazy(() => import('./pages/CaseStudiesPage'));
-const CareersPage = lazy(() => import('./pages/CareersPage'));
 const FAQPage = lazy(() => import('./pages/FAQPage'));
 const DocumentationPage = lazy(() => import('./pages/DocumentationPage'));
 const TrustCenterPage = lazy(() => import('./pages/TrustCenterPage'));
@@ -69,7 +64,6 @@ const MessageAnalyzerPage = lazy(() => import('./pages/customer/MessageAnalyzerP
 const UrlScannerPage = lazy(() => import('./pages/customer/UrlScannerPage'));
 const FileScannerPage = lazy(() => import('./pages/customer/FileScannerPage'));
 const ScreenshotAnalyzerPage = lazy(() => import('./pages/customer/ScreenshotAnalyzerPage'));
-const AccountSecurityPage = lazy(() => import('./pages/customer/AccountSecurityPage'));
 const CommunityDatabasePage = lazy(() => import('./pages/customer/CommunityDatabasePage'));
 const ScamReporterPage = lazy(() => import('./pages/customer/ScamReporterPage'));
 const CyberIntelPage = lazy(() => import('./pages/customer/CyberIntelPage'));
@@ -148,16 +142,16 @@ function AppContent() {
             <Route index element={<HomePage />} />
             <Route path="about" element={<AboutPage />} />
             <Route path="solutions" element={<SolutionsPage />} />
-            <Route path="services" element={<ServicesPage />} />
-            <Route path="products" element={<ProductsPage />} />
-            <Route path="industries" element={<IndustriesPage />} />
+            <Route path="services" element={<Navigate to="/solutions" replace />} />
+            <Route path="products" element={<Navigate to="/solutions" replace />} />
+            <Route path="industries" element={<Navigate to="/solutions" replace />} />
             <Route path="pricing" element={<PricingPage />} />
             <Route path="contact" element={<ContactPage />} />
             <Route path="blog" element={<BlogPage />} />
             <Route path="blog/:slug" element={<BlogPostPage />} />
             <Route path="resources" element={<ResourcesPage />} />
-            <Route path="case-studies" element={<CaseStudiesPage />} />
-            <Route path="careers" element={<CareersPage />} />
+            <Route path="case-studies" element={<Navigate to="/about" replace />} />
+            <Route path="careers" element={<Navigate to="/about" replace />} />
             <Route path="faq" element={<FAQPage />} />
             <Route path="docs" element={<DocumentationPage />} />
             <Route path="trust" element={<TrustCenterPage />} />
@@ -203,7 +197,7 @@ function AppContent() {
             <Route path="awareness" element={<AwarenessCenter />} />
             <Route path="api-sandbox" element={<ApiSandbox />} />
             <Route path="guidelines" element={<GuidelinesPage />} />
-            <Route path="account-security" element={<AccountSecurityPage />} />
+            <Route path="account-security" element={<Navigate to="/dashboard/integrations" replace />} />
             <Route path="community" element={<CommunityDatabasePage />} />
             <Route path="scam-reporter" element={<ScamReporterPage />} />
             <Route path="cyber-intel" element={<CyberIntelPage />} />

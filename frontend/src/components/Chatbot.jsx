@@ -36,8 +36,8 @@ export default function Chatbot() {
         sender: 'assistant',
         text: KNOWLEDGE_BASE.defaultResponse[detected] || KNOWLEDGE_BASE.defaultResponse.English,
         actions: [
-          { label: '📅 Book a Demo', type: 'navigate', path: '/contact' },
-          { label: '💳 View Pricing', type: 'navigate', path: '/pricing' }
+          { label: '🔎 See the scanners', type: 'navigate', path: '/solutions' },
+          { label: '📬 Contact', type: 'navigate', path: '/contact' }
         ]
       }
     ]);
@@ -96,8 +96,8 @@ export default function Chatbot() {
         responseActions = [{ label: '🛡️ Scan Suspicious Text', type: 'navigate', path: '/dashboard/text-scanner' }];
       } else {
         responseActions = [
-          { label: '📅 Book a Demo', type: 'navigate', path: '/contact' },
-          { label: '💳 View Pricing', type: 'navigate', path: '/pricing' }
+          { label: '🔎 See the scanners', type: 'navigate', path: '/solutions' },
+          { label: '📬 Contact', type: 'navigate', path: '/contact' }
         ];
       }
     } catch (err) {
@@ -142,7 +142,7 @@ export default function Chatbot() {
               <span>🛡️</span>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <span style={{ fontSize: 13.5, fontWeight: 700 }}>CyberSentinel AI</span>
-                <span className="ai-panel-status">Active SOC Assistant</span>
+                <span className="ai-panel-status">Automated assistant</span>
               </div>
             </div>
             
@@ -209,8 +209,8 @@ export default function Chatbot() {
 
           {/* Quick recommendations suggestions */}
           <div className="ai-suggestions">
-            <button className="ai-suggestion" onClick={() => handleSend(null, 'Book a demo')}>📅 Book Demo</button>
-            <button className="ai-suggestion" onClick={() => handleSend(null, 'How to upgrade to enterprise')}>💳 Pricing Details</button>
+            <button className="ai-suggestion" onClick={() => handleSend(null, 'What can you do?')}>❓ What can you do?</button>
+            <button className="ai-suggestion" onClick={() => handleSend(null, 'How is my data protected? compliance')}>🔒 Your data</button>
             <button className="ai-suggestion" onClick={() => handleSend(null, 'Compliance certifications')}>🛡️ Certifications</button>
           </div>
 

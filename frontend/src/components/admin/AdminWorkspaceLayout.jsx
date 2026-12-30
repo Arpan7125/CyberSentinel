@@ -9,7 +9,6 @@ import AdminUniversalSearch from './AdminUniversalSearch';
 import FinanceDashboard from './views/FinanceDashboard';
 import IntegrationsDashboard from './views/IntegrationsDashboard';
 import DashboardModule from './views/DashboardModule';
-import SystemHealthModule from './views/SystemHealthModule';
 import ApiIntegrationsPage from '../../pages/admin/ApiIntegrationsPage';
 import AnalyticsPage from '../../pages/admin/AnalyticsPage';
 import ThreatCenterPage from '../../pages/admin/ThreatCenterPage';
@@ -26,6 +25,8 @@ const PAGE_MODULES = {
   reports: ThreatCenterPage,
   notifications: NotificationsPage,
   settings: SettingsPage,
+  // Same live readiness report: there is no separate uptime telemetry.
+  health: SettingsPage,
   content: ContentPage,
 };
 
@@ -34,10 +35,6 @@ function WorkspaceRouter() {
 
   if (activeModule === 'dashboard') {
     return <DashboardModule />;
-  }
-
-  if (activeModule === 'health') {
-    return <SystemHealthModule />;
   }
 
   if (activeModule === 'integrations') {

@@ -25,15 +25,13 @@ export default function CookieConsent() {
         <div className="cookie-text">
           <h3 className="cookie-title">🍪 We value your privacy</h3>
           <p className="cookie-desc">
-            We use cookies to enhance your experience, analyze site traffic, and personalize content.
-            By clicking "Accept All", you consent to our use of cookies. Read our{' '}
+            We store your sign-in session, theme and language in this browser. We run no analytics or advertising.
+            Read our{' '}
             <Link to="/cookies" className="cookie-link">Cookie Policy</Link> for more details.
           </p>
         </div>
-        <div className="cookie-actions">
-          <button className="cookie-btn cookie-btn-accept" onClick={() => accept('all')}>Accept All</button>
-          <button className="cookie-btn cookie-btn-essential" onClick={() => accept('essential')}>Essential Only</button>
-          <button className="cookie-btn cookie-btn-decline" onClick={() => accept('declined')}>Decline</button>
+        <div className="cookie-actions" style={{ paddingRight: 64 }}>
+          <button className="cookie-btn cookie-btn-accept" onClick={() => accept('all')}>OK</button>
         </div>
       </div>
     </div>

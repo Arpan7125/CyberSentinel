@@ -4,25 +4,19 @@ import SEOHead, { schemas } from '../utils/seo';
 import ScrollReveal from '../components/ui/ScrollReveal';
 import Tilt3D from '../components/ui/Tilt3D';
 import HeroConsole from '../components/ui/HeroConsole';
-import { ShieldAlert, Mail, Monitor, Cloud, ShieldCheck, Lock } from 'lucide-react';
+import ScanSphere from '../components/ui/ScanSphere';
+import { SCANNERS } from '../data/scanners';
 
-const features = [
-  { icon: <ShieldAlert size={24} />, title: 'AI Threat Intelligence', desc: 'Real-time threat feeds from global sources, enriched with machine learning for actionable insights.' },
-  { icon: <Mail size={24} />, title: 'Email Security', desc: 'Advanced phishing detection powered by NLP and behavioral analysis — stops BEC and credential harvesting.' },
-  { icon: <Monitor size={24} />, title: 'Endpoint Protection', desc: 'Behavioral AI detects ransomware, fileless malware, and zero-day exploits without relying on signatures.' },
-  { icon: <Cloud size={24} />, title: 'Cloud Security', desc: 'Continuous posture management for cloud environments — finds misconfigurations before attackers do.' },
-  { icon: <ShieldCheck size={24} />, title: 'Managed Detection', desc: '24/7 SOC monitoring with expert analysts who investigate, contain, and respond to threats rapidly.' },
-  { icon: <Lock size={24} />, title: 'Data Protection', desc: 'Automated data discovery, classification, and DLP enforcement across cloud and on-premises environments.' },
-];
+const features = SCANNERS.slice(0, 6);
 
 export default function HomePage() {
   return (
     <>
       <SEOHead
         title=""
-        description="CyberSentinel delivers AI-powered threat intelligence, endpoint protection, and managed detection & response for enterprises worldwide. Protect your organization with next-generation cybersecurity."
+        description="Check suspicious links, messages, files and screenshots, and see the evidence behind every verdict. A student project by a three-person MCA team."
         path="/"
-        structuredData={schemas.organization()}
+        structuredData={schemas.application()}
       />
 
       {/* ── HERO ── */}
@@ -39,35 +33,29 @@ export default function HomePage() {
         <div className="pub-container hero-content">
           <div className="hero-text">
             <ScrollReveal delay={0}>
-              <div className="hero-badge"><ShieldCheck size={14} /> Enterprise-Grade Security</div>
+              <div className="hero-badge">MCA team project</div>
             </ScrollReveal>
             <ScrollReveal delay={80}>
               <h1 className="hero-title">
-                Cybersecurity That<br />
-                <span className="hero-gradient-text">Thinks Ahead</span>
+                Check it before<br />
+                <span className="hero-gradient-text">you click it</span>
               </h1>
             </ScrollReveal>
             <ScrollReveal delay={160}>
               <p className="hero-subtitle">
-                AI-powered threat intelligence, endpoint protection, and managed detection & response — unified in a single platform that detects threats before they become breaches.
+                Paste a link, message, file or screenshot. CyberSentinel scores the risk and shows you the evidence behind the score.
               </p>
             </ScrollReveal>
             <ScrollReveal delay={240}>
               <div className="hero-actions">
-                <Link to="/contact" className="btn-pub btn-pub-primary btn-pub-lg">Get a Free Demo</Link>
-                <Link to="/solutions" className="btn-pub btn-pub-ghost btn-pub-lg">Explore Solutions →</Link>
-              </div>
-            </ScrollReveal>
-            <ScrollReveal delay={320}>
-              <div className="trust-badge-row" style={{ marginTop: 4 }}>
-                <span className="trust-badge"><ShieldCheck size={13} /> SOC 2 Type II Certified</span>
-                <span className="trust-badge"><ShieldCheck size={13} /> ISO 27001 Compliant</span>
-                <span className="trust-badge"><ShieldCheck size={13} /> GDPR Ready</span>
+                <Link to="/register" className="btn-pub btn-pub-primary btn-pub-lg">Create an account</Link>
+                <Link to="/solutions" className="btn-pub btn-pub-ghost btn-pub-lg">See what it checks</Link>
               </div>
             </ScrollReveal>
           </div>
 
           <ScrollReveal className="hero-visual" delay={200}>
+            <ScanSphere />
             <HeroConsole />
           </ScrollReveal>
         </div>
@@ -78,12 +66,12 @@ export default function HomePage() {
         <div className="pub-container">
           <ScrollReveal>
             <div className="section-header">
-              <span className="section-label">Platform Capabilities</span>
-              <h2 className="section-title-pub">One Platform, Complete Protection</h2>
-              <p className="section-desc">From email inboxes to cloud infrastructure, CyberSentinel covers every attack surface with AI-powered detection and automated response.</p>
+              <span className="section-label">Scanners</span>
+              <h2 className="section-title-pub">Six ways to check something suspicious</h2>
+              <p className="section-desc">Each one says what it found, and says so when it could not check.</p>
             </div>
           </ScrollReveal>
-          <div className="features-grid scene-3d">
+          <div className="features-grid scene-3d depth-in">
             {features.map((f, i) => (
               /* Stagger is capped: past ~6 cards a per-index delay leaves the
                  last card arriving long after the reader has reached it. */
@@ -92,7 +80,7 @@ export default function HomePage() {
                   <span className="tilt-3d-sheen" aria-hidden="true" />
                   <div className="feature-icon" data-depth="2" style={{ color: 'var(--accent)' }}>{f.icon}</div>
                   <h3 className="feature-title" data-depth="1">{f.title}</h3>
-                  <p className="feature-desc">{f.desc}</p>
+                  <p className="feature-desc">{f.summary}</p>
                 </Tilt3D>
               </ScrollReveal>
             ))}
@@ -105,27 +93,27 @@ export default function HomePage() {
         <div className="pub-container">
           <ScrollReveal>
             <div className="section-header">
-              <span className="section-label">Methodology</span>
-              <h2 className="section-title-pub">Detect. Investigate. Respond.</h2>
+              <span className="section-label">How it works</span>
+              <h2 className="section-title-pub">From suspicious to explained</h2>
             </div>
           </ScrollReveal>
-          <div className="how-steps">
+          <div className="how-steps depth-in">
             <ScrollReveal className="how-step" delay={0}>
               <div className="how-number">01</div>
-              <h3>Continuous Monitoring</h3>
-              <p>CyberSentinel ingests security telemetry from endpoints, networks, cloud, email, and identity systems, providing complete visibility across your digital estate.</p>
+              <h3>You submit it</h3>
+              <p>Paste a link or message, upload a file or screenshot, or connect Gmail with read-only access.</p>
             </ScrollReveal>
             <div className="how-connector" />
             <ScrollReveal className="how-step" delay={200}>
               <div className="how-number">02</div>
-              <h3>AI-Powered Detection</h3>
-              <p>Our machine learning models analyze behavioral patterns, network anomalies, and threat intelligence to identify sophisticated attacks that signature-based tools miss.</p>
+              <h3>It gets checked</h3>
+              <p>Links go through phishing rules, text through a scikit-learn classifier, and file hashes through VirusTotal.</p>
             </ScrollReveal>
             <div className="how-connector" />
             <ScrollReveal className="how-step" delay={400}>
               <div className="how-number">03</div>
-              <h3>Rapid Response</h3>
-              <p>When a threat is confirmed, CyberSentinel automatically isolates affected systems, blocks malicious activity, and alerts your security team to contain the incident.</p>
+              <h3>You see why</h3>
+              <p>You get a risk score, the signals behind it and what to do next. If a check could not run, the result says so.</p>
             </ScrollReveal>
           </div>
         </div>
@@ -134,11 +122,11 @@ export default function HomePage() {
       {/* ── CTA ── */}
       <section className="cta-section" aria-label="Call to action">
         <ScrollReveal className="pub-container cta-content">
-          <h2 className="cta-title">Ready to Secure Your Organization?</h2>
-          <p className="cta-desc">Start your evaluation today. See how CyberSentinel protects your environment with next-generation security operations.</p>
+          <h2 className="cta-title">Got something suspicious?</h2>
+          <p className="cta-desc">Create an account and run it through a scanner.</p>
           <div className="cta-actions">
-            <Link to="/contact" className="btn-pub btn-pub-primary btn-pub-lg">Request Evaluation</Link>
-            <Link to="/pricing" className="btn-pub btn-pub-outline btn-pub-lg">View Pricing</Link>
+            <Link to="/register" className="btn-pub btn-pub-primary btn-pub-lg">Create an account</Link>
+            <Link to="/about" className="btn-pub btn-pub-outline btn-pub-lg">About the project</Link>
           </div>
         </ScrollReveal>
       </section>

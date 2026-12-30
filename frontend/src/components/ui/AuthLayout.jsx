@@ -4,8 +4,8 @@ import { ShieldCheck, Lock, Activity } from 'lucide-react';
 import ParticleBackground from './ParticleBackground';
 
 const POINTS = [
-  { icon: <Activity size={16} />, title: 'Real-time threat monitoring', desc: 'URLs, email, SMS and files scored the moment you submit them.' },
-  { icon: <Lock size={16} />, title: 'Your data stays yours', desc: 'Scans are tied to your account and never sold or shared.' },
+  { icon: <Activity size={16} />, title: 'Scored when you submit', desc: 'Links, messages, files and screenshots, with the reasons shown.' },
+  { icon: <Lock size={16} />, title: 'Your data stays yours', desc: 'We do not sell it. You can delete your account at any time.' },
   { icon: <ShieldCheck size={16} />, title: 'Sourced intelligence', desc: 'Advisories come from CISA, linked to their primary source.' },
 ];
 
@@ -54,12 +54,6 @@ export default function AuthLayout({ children, wide = false, actions = null }) {
               </li>
             ))}
           </ul>
-
-          <div className="auth-brand-badges">
-            <span>SOC 2 Type II</span>
-            <span>ISO 27001</span>
-            <span>GDPR</span>
-          </div>
         </div>
       </aside>
 

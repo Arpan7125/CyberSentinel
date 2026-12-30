@@ -36,7 +36,7 @@ export default function PricingPage() {
     <>
       <SEOHead
         title="Pricing Plans"
-        description="View pricing plans for CyberSentinel platform. Compare Starter, Professional, and custom Enterprise subscription features."
+        description="Sample plans for the CyberSentinel student project. No payment is taken."
         path="/pricing"
         structuredData={schemas.webpage('Pricing', 'Check CyberSentinel pricing options.', '/pricing')}
       />
@@ -44,10 +44,10 @@ export default function PricingPage() {
       {/* Hero Section */}
       <section className="page-hero">
         <div className="pub-container">
-          <span className="section-label">Transparent Plans</span>
-          <h1 className="page-hero-title">Predictable Pricing at Scale</h1>
+          <span className="section-label">Sample plans</span>
+          <h1 className="page-hero-title">Pricing demo</h1>
           <p className="page-hero-desc">
-            Choose the cybersecurity subscription plan that matches your organization size, security posture, and compliance needs.
+            These plans show how pricing could work. CyberSentinel is a student project: nothing is for sale, no payment is taken and no limits are applied.
           </p>
         </div>
       </section>
@@ -84,7 +84,6 @@ export default function PricingPage() {
                   <div className="pricing-period">
                     {tier.price > 0 ? `per ${tier.interval || 'month'}` : 'free forever'}
                   </div>
-                  <p className="pricing-desc">Comprehensive protection for scaling organizations.</p>
                   
                   <ul className="pricing-features">
                     {parsedFeatures.slice(0, 8).map((f, i) => {
@@ -99,14 +98,6 @@ export default function PricingPage() {
                       );
                     })}
                   </ul>
-
-                  <button
-                    className={`btn-pub ${tier.name === 'Professional' ? 'btn-pub-primary' : 'btn-pub-secondary'}`}
-                    style={{ width: '100%' }}
-                    onClick={() => alert(`Starting setup for ${tier.name}`)}
-                  >
-                    Select Plan
-                  </button>
                 </div>
               );
             })

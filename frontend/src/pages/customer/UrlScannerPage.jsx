@@ -64,7 +64,7 @@ export default function UrlScannerPage() {
         <h1 className="page-title" style={{ fontSize: 28, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
           <Globe size={28} color="var(--accent)" /> Advanced URL & Website Scanner
         </h1>
-        <p className="page-subtitle">Perform deep WHOIS lookups, SSL validation, DNS analysis, and AI-powered phishing detection on any link.</p>
+        <p className="page-subtitle">Checks the link for spoofed brands, look-alike spellings, risky domains and other phishing signs.</p>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: 28 }}>

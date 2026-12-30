@@ -1,43 +1,49 @@
 import React from 'react';
 import SEOHead, { schemas } from '../utils/seo';
 
-export default function TrustCenterPage() {
-  const complianceItems = [
-    { title: 'SOC 2 Type II Certified', body: 'Third-party audited security controls verification demonstrating continuous operational safety and trust.' },
-    { title: 'ISO/IEC 27001 Alignment', body: 'Rigorous alignment with international benchmarks for organizing information security management systems (ISMS).' },
-    { title: 'GDPR / HIPAA Readiness', body: 'Built-in privacy architectures supporting patient data protection (PHI) and user data deletion compliance.' }
-  ];
+const ITEMS = [
+  {
+    title: 'No certifications',
+    body: 'We hold no SOC 2, ISO 27001 or FedRAMP certification, and we make no claim of GDPR or HIPAA compliance. Do not use this project for regulated or confidential data.',
+  },
+  {
+    title: 'Encryption',
+    body: 'The site and its API are served over HTTPS. Phone numbers, organisation names and connected-account tokens are encrypted before they are stored.',
+  },
+  {
+    title: 'Passwords and keys',
+    body: 'Passwords are hashed by Django. Admin keys and API keys are stored as hashes.',
+  },
+  {
+    title: 'Gmail access',
+    body: 'Connecting Gmail asks for read-only access. You can disconnect it at any time.',
+  },
+];
 
+export default function TrustCenterPage() {
   return (
     <>
       <SEOHead
-        title="Trust Center"
-        description="Verify CyberSentinel's platform security policies, compliance certifications, data protection measures, and encryption."
+        title="Trust"
+        description="How CyberSentinel handles your data, and what it is not certified for."
         path="/trust"
-        structuredData={schemas.webpage('Trust Center', 'Security & Compliance at CyberSentinel.', '/trust')}
+        structuredData={schemas.webpage('Trust', 'How CyberSentinel handles your data, and what it is not certified for.', '/trust')}
       />
 
-      {/* Hero Section */}
       <section className="page-hero">
         <div className="pub-container">
-          <span className="section-label">Trust Center</span>
-          <h1 className="page-hero-title">Security & Compliance Safeguards</h1>
-          <p className="page-hero-desc">
-            We hold ourselves to the highest standards. Explore our compliance certificates, security reports, and data privacy controls.
-          </p>
+          <span className="section-label">Trust</span>
+          <h1 className="page-hero-title">What we protect, and what we have not proven</h1>
+          <p className="page-hero-desc">CyberSentinel is a student project. It has not been audited and holds no security certifications.</p>
         </div>
       </section>
 
-      {/* Trust Items detailed display */}
       <section className="page-section">
-        <div className="pub-container" style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 800 }}>
-          {complianceItems.map((item, idx) => (
-            <div key={idx} className="glass-card" style={{ padding: 24, display: 'flex', gap: 20 }}>
-              <div style={{ fontSize: 32 }}>🛡️</div>
-              <div>
-                <h3 style={{ fontSize: 16, fontWeight: 800 }}>{item.title}</h3>
-                <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', marginTop: 6, lineHeight: 1.6 }}>{item.body}</p>
-              </div>
+        <div className="pub-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24 }}>
+          {ITEMS.map((item) => (
+            <div key={item.title} className="glass-card" style={{ padding: 28, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <h2 style={{ fontSize: 17, fontWeight: 700 }}>{item.title}</h2>
+              <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7 }}>{item.body}</p>
             </div>
           ))}
         </div>

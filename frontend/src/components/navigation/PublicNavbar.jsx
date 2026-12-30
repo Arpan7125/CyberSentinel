@@ -3,36 +3,21 @@ import { Link, useLocation } from 'react-router-dom';
 
 const NAV_LINKS = [
   {
-    label: 'Solutions', href: '/solutions', children: [
-      { label: 'Threat Intelligence Platform', href: '/solutions#threat-intelligence', desc: 'Global threat feeds & adversary tracking' },
-      { label: 'Email Security Gateway', href: '/solutions#email-security', desc: 'AI-powered phishing & BEC protection' },
-      { label: 'Endpoint Detection & Response', href: '/solutions#endpoint-protection', desc: 'Behavioral AI for endpoint security' },
-      { label: 'Cloud Security (CSPM)', href: '/solutions#cloud-security', desc: 'Multi-cloud misconfiguration management' },
+    label: 'Scanners', href: '/solutions', children: [
+      { label: 'URL scanner', href: '/solutions#url-scanner', desc: 'Spot a phishing link' },
+      { label: 'Gmail protection', href: '/solutions#email-security', desc: 'Read-only inbox scanning' },
+      { label: 'Message analyzer', href: '/solutions#message-analyzer', desc: 'SMS, WhatsApp and email text' },
+      { label: 'File scanner', href: '/solutions#file-scanner', desc: 'VirusTotal hash lookup' },
     ],
   },
-  {
-    label: 'Products', href: '/products', children: [
-      { label: 'CyberSentinel Shield', href: '/products#shield', desc: 'Endpoint protection platform' },
-      { label: 'CyberSentinel Eye', href: '/products#eye', desc: 'Security monitoring & analytics' },
-      { label: 'CyberSentinel Vault', href: '/products#vault', desc: 'Data protection & DLP' },
-    ],
-  },
-  {
-    label: 'Services', href: '/services', children: [
-      { label: 'Managed Detection & Response', href: '/services#mdr', desc: '24/7 SOC monitoring' },
-      { label: 'Penetration Testing', href: '/services#pen-testing', desc: 'Offensive security assessments' },
-      { label: 'Incident Response', href: '/services#incident-response', desc: 'Emergency breach response' },
-      { label: 'Security Consulting', href: '/services#consulting', desc: 'Program development & compliance' },
-    ],
-  },
-  { label: 'Industries', href: '/industries' },
-  { label: 'Pricing', href: '/pricing' },
+  { label: 'About', href: '/about' },
+  { label: 'Trust', href: '/trust' },
   {
     label: 'Resources', href: '/resources', children: [
-      { label: 'Blog', href: '/blog', desc: 'Threat research & insights' },
-      { label: 'Case Studies', href: '/case-studies', desc: 'Customer success stories' },
-      { label: 'Documentation', href: '/docs', desc: 'Platform guides & API reference' },
+      { label: 'Blog', href: '/blog', desc: 'Guides to spotting scams' },
+      { label: 'Documentation', href: '/docs', desc: 'Setup and deployment guides' },
       { label: 'FAQ', href: '/faq', desc: 'Common questions answered' },
+      { label: 'Pricing demo', href: '/pricing', desc: 'Sample plans, nothing for sale' },
     ],
   },
 ];
@@ -127,7 +112,7 @@ export default function PublicNavbar() {
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" strokeWidth="1.5"/><path d="M12 12L16 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
             </button>
             <Link to="/login" className="pub-nav-login">Log In</Link>
-            <Link to="/contact" className="pub-nav-cta">Get a Demo</Link>
+            <Link to="/register" className="pub-nav-cta">Sign up</Link>
             {/* Mobile Toggle */}
             <button className="pub-mobile-toggle" onClick={() => setMobileOpen(!mobileOpen)} aria-label={mobileOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileOpen}>
               <span className={`hamburger ${mobileOpen ? 'open' : ''}`}>
@@ -181,7 +166,7 @@ export default function PublicNavbar() {
               ))}
               <div className="pub-mobile-actions">
                 <Link to="/login" className="pub-mobile-login" onClick={() => setMobileOpen(false)}>Log In</Link>
-                <Link to="/contact" className="pub-mobile-cta" onClick={() => setMobileOpen(false)}>Get a Demo</Link>
+                <Link to="/register" className="pub-mobile-cta" onClick={() => setMobileOpen(false)}>Sign up</Link>
               </div>
             </div>
           </nav>

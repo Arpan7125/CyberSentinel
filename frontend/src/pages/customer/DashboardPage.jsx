@@ -285,7 +285,7 @@ export default function DashboardPage() {
               <Lock size={20} color="var(--accent-purple)" />
               <h3 style={{ fontSize: 15, fontWeight: 700 }}>Monitored Accounts</h3>
             </div>
-            <Link to="/dashboard/account-security" style={{ fontSize: 12, color: 'var(--accent)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
+            <Link to="/dashboard/integrations" style={{ fontSize: 12, color: 'var(--accent)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
               Manage <Settings size={12} />
             </Link>
           </div>
@@ -312,7 +312,7 @@ export default function DashboardPage() {
               </div>
             ))}
 
-            <button className="btn-pub btn-pub-ghost" style={{ width: '100%', marginTop: 8, fontSize: 13 }} onClick={() => navigate('/dashboard/account-security')}>
+            <button className="btn-pub btn-pub-ghost" style={{ width: '100%', marginTop: 8, fontSize: 13 }} onClick={() => navigate('/dashboard/integrations')}>
               Connect Additional Account
             </button>
           </div>

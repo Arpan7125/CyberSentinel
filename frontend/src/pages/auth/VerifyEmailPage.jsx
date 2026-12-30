@@ -86,7 +86,6 @@ export default function VerifyEmailPage() {
               <div style={{ margin: '24px 0', padding: 16, background: 'rgba(0,122,255,0.06)', border: '1px solid rgba(0,122,255,0.15)', borderRadius: 'var(--radius-sm)', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6, textAlign: 'left' }}>
                 <strong style={{ color: 'var(--text-primary)' }}>Tips:</strong><br />
                 • Check your spam or junk folder<br />
-                • Add noreply@cybersentinel.ai to your contacts<br />
                 • The link expires in 24 hours
               </div>
               {!resent ? (
