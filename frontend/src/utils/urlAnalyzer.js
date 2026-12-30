@@ -45,8 +45,11 @@ function officialBrand(host) {
 }
 
 function namedBrand(host) {
-  const words = host.split(/[.-]/);
-  return RULES.brands.find((b) => (b.match === 'word' ? words : host).includes(b.key));
+  return RULES.brands.find((b) => {
+    const words = host.split(/[.-]/).filter((w) => !b.ignoreWords?.includes(w));
+    const named = b.match === 'word' ? words.includes(b.key) : words.some((w) => w.includes(b.key));
+    return named || (b.alsoMatch ?? []).some((text) => host.includes(text));
+  });
 }
 
 function recommendationsFor(score, level, official) {

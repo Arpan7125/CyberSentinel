@@ -111,9 +111,13 @@ def _official_brand(host):
 
 def _named_brand(host):
     """The first brand whose name appears in the host, or None."""
-    words = re.split(r"[.-]", host)
     for brand in RULES["brands"]:
-        if brand["key"] in (words if brand["match"] == "word" else host):
+        words = [w for w in re.split(r"[.-]", host) if w not in brand.get("ignoreWords", [])]
+        if brand["match"] == "word":
+            named = brand["key"] in words
+        else:
+            named = any(brand["key"] in word for word in words)
+        if named or any(text in host for text in brand.get("alsoMatch", [])):
             return brand
     return None
 

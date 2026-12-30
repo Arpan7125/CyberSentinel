@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { analyzeUrl, splitHost } from './urlAnalyzer.js';
+import RULES from '../data/urlRules.json' with { type: 'json' };
 import { validateUrl } from './validation.js';
 
 // Also read by the Django tests, so both versions give the same answers.
@@ -45,4 +46,16 @@ test('advice on a low score matches what was found', () => {
     analyzeUrl('https://evil.blogspot.com/login').recommendations[0],
     'Only minor warning signs were found. That is not a guarantee it is safe.',
   );
+});
+
+test('an official domain is never cut down to its ending', () => {
+  for (const domain of RULES.brands.flatMap((b) => b.domains)) {
+    const parts = domain.split('.');
+    if (parts.length === 3 && parts[1].length <= 3) {
+      assert.deepEqual(splitHost(`www.${domain}`), { subdomain: 'www', registrable: domain });
+    }
+  }
+  for (const domain of ['irctc.org.in', 'iitb.edu.in', 'example.net.in']) {
+    assert.equal(splitHost(domain).registrable, domain);
+  }
 });

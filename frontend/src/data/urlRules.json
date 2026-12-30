@@ -18,23 +18,33 @@
       "domains": [
         "netflix.com",
         "netflix.net",
-        "netflixtechblog.com"
+        "netflixtechblog.com",
+        "netflix.shop"
       ]
     },
     {
       "key": "apple",
       "name": "Apple",
       "match": "word",
+      "alsoMatch": [
+        "appleid"
+      ],
       "domains": [
         "apple.com",
         "icloud.com",
-        "itunes.com"
+        "itunes.com",
+        "apple.news",
+        "apple.co",
+        "apple"
       ]
     },
     {
       "key": "amazon",
       "name": "Amazon",
       "match": "anywhere",
+      "ignoreWords": [
+        "amazonas"
+      ],
       "domains": [
         "amazon.com",
         "amazon.ca",
@@ -62,7 +72,11 @@
         "amazon.co.za",
         "amazon.jobs",
         "amazon.science",
-        "aboutamazon.com"
+        "aboutamazon.com",
+        "amazonpay.in",
+        "amazonpay.com",
+        "amazonmusic.com",
+        "amazon"
       ]
     },
     {
@@ -75,7 +89,10 @@
         "live.com",
         "outlook.com",
         "office.com",
-        "sharepoint.com"
+        "sharepoint.com",
+        "microsoft365.com",
+        "microsoftedge.com",
+        "microsoft"
       ]
     },
     {
@@ -274,8 +291,11 @@
         "youtube.com",
         "withgoogle.com",
         "googleblog.com",
-        "about.google",
-        "blog.google"
+        "googletagmanager.com",
+        "google-analytics.com",
+        "fonts.googleapis.com",
+        "ajax.googleapis.com",
+        "google"
       ]
     },
     {
@@ -310,7 +330,9 @@
       "domains": [
         "facebook.com",
         "fb.com",
-        "instagram.com"
+        "instagram.com",
+        "facebookmail.com",
+        "facebook.net"
       ]
     }
   ],
@@ -329,6 +351,42 @@
     },
     {
       "text": "g00gle",
+      "name": "Google"
+    },
+    {
+      "text": "amaz0n",
+      "name": "Amazon"
+    },
+    {
+      "text": "faceb00k",
+      "name": "Facebook"
+    },
+    {
+      "text": "faceb0ok",
+      "name": "Facebook"
+    },
+    {
+      "text": "facebo0k",
+      "name": "Facebook"
+    },
+    {
+      "text": "app1e",
+      "name": "Apple"
+    },
+    {
+      "text": "goog1e",
+      "name": "Google"
+    },
+    {
+      "text": "go0gle",
+      "name": "Google"
+    },
+    {
+      "text": "g0ogle",
+      "name": "Google"
+    },
+    {
+      "text": "g00g1e",
       "name": "Google"
     }
   ],
@@ -379,6 +437,91 @@
     "gov.in",
     "org.uk",
     "ac.uk",
-    "gov.uk"
+    "gov.uk",
+    "com.be",
+    "com.tr",
+    "com.af",
+    "com.ag",
+    "co.ao",
+    "com.ar",
+    "com.bd",
+    "com.bh",
+    "com.bn",
+    "com.bo",
+    "co.bw",
+    "com.bz",
+    "co.ck",
+    "com.co",
+    "co.cr",
+    "com.cu",
+    "com.cy",
+    "com.do",
+    "com.ec",
+    "com.eg",
+    "com.et",
+    "com.fj",
+    "com.gh",
+    "com.gi",
+    "com.gt",
+    "com.hk",
+    "co.id",
+    "co.il",
+    "com.jm",
+    "co.ke",
+    "com.kh",
+    "com.kw",
+    "com.lb",
+    "co.ls",
+    "com.ly",
+    "co.ma",
+    "com.mm",
+    "com.mt",
+    "com.my",
+    "co.mz",
+    "com.na",
+    "com.ng",
+    "com.ni",
+    "com.np",
+    "com.om",
+    "com.pa",
+    "com.pe",
+    "com.pg",
+    "com.ph",
+    "com.pk",
+    "com.pr",
+    "com.py",
+    "com.qa",
+    "com.sa",
+    "com.sb",
+    "com.sl",
+    "com.sv",
+    "co.th",
+    "com.tj",
+    "com.tw",
+    "co.tz",
+    "com.ua",
+    "co.ug",
+    "com.uy",
+    "co.uz",
+    "com.vc",
+    "co.ve",
+    "co.vi",
+    "com.vn",
+    "co.zm",
+    "co.zw",
+    "org.in",
+    "net.in",
+    "edu.in",
+    "nic.in",
+    "res.in",
+    "com.cn",
+    "net.au",
+    "org.au",
+    "gov.au",
+    "edu.au",
+    "ac.nz",
+    "ac.jp",
+    "ac.za",
+    "gov.br"
   ]
 }
