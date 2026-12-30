@@ -1,31 +1,37 @@
 import React, { useEffect, useRef } from 'react';
 
 /**
- * A rotating 3D sphere of points with a scan plane sweeping through it.
+ * A slowly rotating 3D sphere of points behind the link checker.
  *
- * Decorative only: it is not a threat map and shows no data, so it carries no
- * labels and is hidden from assistive technology.
+ * Each check sends one scan plane down through it, and the points it passes
+ * take the colour of the result. Decorative only: the panel says the same
+ * thing in words, so this is hidden from assistive technology.
  *
  * Plain canvas with a small perspective projection rather than a 3D library.
  * It stops when it is off screen or the tab is hidden, and draws one still
  * frame under `prefers-reduced-motion`.
  */
 const POINT_COUNT = 760;
-const FLAG_EVERY = 41;
 const LINK_COUNT = 7;
 const CAMERA = 3.2;
-const SWEEP_SECONDS = 7;
+const SWEEP_SECONDS = 1.4;
+const COLOR_TOKENS = {
+  Low: '--text-muted',
+  Medium: '--sev-medium',
+  High: '--sev-high',
+  Critical: '--sev-critical',
+};
 
 /** Evenly spread points on a unit sphere (Fibonacci lattice). */
 const POINTS = Array.from({ length: POINT_COUNT }, (_, i) => {
   const y = 1 - (2 * (i + 0.5)) / POINT_COUNT;
   const ring = Math.sqrt(1 - y * y);
   const angle = i * Math.PI * (3 - Math.sqrt(5));
-  return { x: Math.cos(angle) * ring, y, z: Math.sin(angle) * ring, flagged: i % FLAG_EVERY === 7 };
+  return { x: Math.cos(angle) * ring, y, z: Math.sin(angle) * ring };
 });
 
 /** Arcs between points, lifted off the surface at their midpoint. */
-const LINKS = Array.from({ length: LINK_COUNT }, (_, i) => {
+const ARCS = Array.from({ length: LINK_COUNT }, (_, i) => {
   const a = POINTS[(i * 97 + 60) % POINT_COUNT];
   // The point closest to 57 degrees away, so every arc is a similar length.
   const b = POINTS.reduce((best, p) => {
@@ -33,7 +39,7 @@ const LINKS = Array.from({ length: LINK_COUNT }, (_, i) => {
     return off(p) < off(best) ? p : best;
   });
   const steps = 28;
-  const path = Array.from({ length: steps + 1 }, (_unused, s) => {
+  return Array.from({ length: steps + 1 }, (_unused, s) => {
     const t = s / steps;
     const x = a.x + (b.x - a.x) * t;
     const y = a.y + (b.y - a.y) * t;
@@ -41,11 +47,13 @@ const LINKS = Array.from({ length: LINK_COUNT }, (_, i) => {
     const lift = (1 + 0.16 * Math.sin(Math.PI * t)) / (Math.hypot(x, y, z) || 1);
     return { x: x * lift, y: y * lift, z: z * lift };
   });
-  return { path, offset: i / LINK_COUNT };
 });
 
-export default function ScanSphere({ className = '' }) {
+/** `checks` counts the checks made so far. Each change starts one sweep. */
+export default function ScanSphere({ level = 'Low', checks = 0 }) {
   const canvasRef = useRef(null);
+  const levelRef = useRef(level);
+  const sweepRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -59,13 +67,17 @@ export default function ScanSphere({ className = '' }) {
     let time = 2.2;
     let onScreen = true;
     let colors = {};
+    let shown = levelRef.current;
+    let next = shown;
+    let sweep = 1; // 0 at the top of the sphere, 1 when the sweep is over.
     const pointer = { x: 0, y: 0 };
     const tilt = { x: 0, y: 0 };
 
     const readColors = () => {
       const css = getComputedStyle(document.body);
       const get = (name) => css.getPropertyValue(name).trim();
-      colors = { base: get('--text-muted'), accent: get('--accent'), flag: get('--accent-red') };
+      colors = { line: get('--accent-text') };
+      for (const [name, token] of Object.entries(COLOR_TOKENS)) colors[name] = get(token);
     };
 
     const draw = () => {
@@ -88,57 +100,36 @@ export default function ScanSphere({ className = '' }) {
         return { x: half + x * radius * scale, y: half - y2 * radius * scale, scale, near: (z2 + 1) / 2 };
       };
 
-      const phase = (time % SWEEP_SECONDS) / SWEEP_SECONDS;
-      const scanY = Math.cos(phase * Math.PI * 2) * 1.08;
+      const sweeping = sweep < 1;
+      const scanY = 1.1 - sweep * 2.2;
 
       for (const p of POINTS) {
         const q = project(p);
-        const hit = Math.max(0, 1 - Math.abs(p.y - scanY) / 0.16);
-        const dot = (1.2 + q.near * 1.9) * q.scale;
+        const hit = sweeping ? Math.max(0, 1 - Math.abs(p.y - scanY) / 0.16) : 0;
+        const r = (1.2 + q.near * 1.9) * q.scale * (1 + hit * 0.9);
         ctx.globalAlpha = Math.min(1, 0.14 + q.near * 0.66 + hit * 0.6);
-        ctx.fillStyle = p.flagged ? colors.flag : hit > 0.05 ? colors.accent : colors.base;
-        const r = dot * (p.flagged ? 1.5 : 1) * (1 + hit * 0.9);
+        ctx.fillStyle = colors[p.y > scanY ? next : shown];
         ctx.fillRect(q.x - r / 2, q.y - r / 2, r, r);
-
-        if (p.flagged && hit > 0) {
-          ctx.globalAlpha = hit * (0.25 + q.near * 0.6);
-          ctx.strokeStyle = colors.flag;
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.arc(q.x, q.y, 4 + (1 - hit) * 15 * q.scale, 0, Math.PI * 2);
-          ctx.stroke();
-        }
       }
 
-      // Arcs, each with a packet travelling along it.
-      ctx.strokeStyle = colors.accent;
-      ctx.fillStyle = colors.accent;
+      ctx.strokeStyle = colors.line;
+      ctx.fillStyle = colors.line;
       ctx.lineWidth = 1;
-      for (const link of LINKS) {
-        const path = link.path.map(project);
-        ctx.globalAlpha = 0.1 + path[14].near * 0.4;
+      for (const arc of ARCS) {
+        const path = arc.map(project);
+        ctx.globalAlpha = 0.08 + path[14].near * 0.3;
         ctx.beginPath();
         path.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
         ctx.stroke();
-
-        const head = ((time * 0.22 + link.offset) % 1) * (path.length - 1);
-        for (let k = 0; k < 5; k += 1) {
-          const q = path[Math.floor(head) - k];
-          if (!q) break;
-          ctx.globalAlpha = (0.25 + q.near * 0.7) * (1 - k / 5);
-          ctx.beginPath();
-          ctx.arc(q.x, q.y, (2.6 - k * 0.4) * q.scale, 0, Math.PI * 2);
-          ctx.fill();
-        }
       }
 
       // The scan plane, drawn where it cuts the sphere.
-      const cut = Math.sqrt(Math.max(0, 1 - scanY * scanY)) * 1.05;
-      if (cut > 0.05) {
+      const slice = sweeping ? Math.sqrt(Math.max(0, 1 - scanY * scanY)) * 1.05 : 0;
+      if (slice > 0.05) {
         ctx.beginPath();
         for (let i = 0; i <= 64; i += 1) {
           const a = (i / 64) * Math.PI * 2;
-          const q = project({ x: Math.cos(a) * cut, y: scanY, z: Math.sin(a) * cut });
+          const q = project({ x: Math.cos(a) * slice, y: scanY, z: Math.sin(a) * slice });
           if (i) ctx.lineTo(q.x, q.y);
           else ctx.moveTo(q.x, q.y);
         }
@@ -146,10 +137,7 @@ export default function ScanSphere({ className = '' }) {
         ctx.fill();
         ctx.globalAlpha = 0.75;
         ctx.lineWidth = 1.4;
-        ctx.shadowColor = colors.accent;
-        ctx.shadowBlur = 14;
         ctx.stroke();
-        ctx.shadowBlur = 0;
       }
       ctx.globalAlpha = 1;
     };
@@ -158,6 +146,10 @@ export default function ScanSphere({ className = '' }) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       time += dt;
+      if (sweep < 1) {
+        sweep = Math.min(1, sweep + dt / SWEEP_SECONDS);
+        if (sweep === 1) shown = next;
+      }
       tilt.x += (pointer.x * 0.5 - tilt.x) * Math.min(1, dt * 4);
       tilt.y += (pointer.y * 0.3 - tilt.y) * Math.min(1, dt * 4);
       draw();
@@ -186,6 +178,16 @@ export default function ScanSphere({ className = '' }) {
       pointer.y = e.clientY / window.innerHeight - 0.5;
     };
 
+    sweepRef.current = () => {
+      shown = next;
+      next = levelRef.current;
+      sweep = reduced.matches ? 1 : 0;
+      if (reduced.matches) {
+        shown = next;
+        if (size) draw();
+      }
+    };
+
     readColors();
     const resizer = new ResizeObserver(resize);
     resizer.observe(canvas);
@@ -194,12 +196,12 @@ export default function ScanSphere({ className = '' }) {
       sync();
     });
     viewer.observe(canvas);
-    // Themes are switched by a class on <body>.
+    // The theme is a class on <body>, and public pages add `data-surface`.
     const themer = new MutationObserver(() => {
       readColors();
       if (size) draw();
     });
-    themer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    themer.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-surface'] });
     document.addEventListener('visibilitychange', sync);
     reduced.addEventListener('change', sync);
     window.addEventListener('pointermove', onPointer, { passive: true });
@@ -215,5 +217,10 @@ export default function ScanSphere({ className = '' }) {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className={`scan-sphere ${className}`} aria-hidden="true" />;
+  useEffect(() => {
+    levelRef.current = level;
+    if (checks > 0) sweepRef.current?.();
+  }, [level, checks]);
+
+  return <canvas ref={canvasRef} className="scan-sphere" aria-hidden="true" />;
 }
