@@ -209,7 +209,9 @@ function AppContent() {
           <Route path="/admin/*" element={<AdminRoute><AdminWorkspaceLayout /></AdminRoute>} />
 
           {/* ── 404 ── */}
-          <Route path="*" element={<NotFoundPage />} />
+          <Route element={<PublicLayout />}>
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
         </Routes>
       </Suspense>
 

@@ -6,17 +6,16 @@ export default function NotFoundPage() {
   return (
     <>
       <SEOHead
-        title="404 Page Not Found"
-        description="The requested platform page does not exist."
+        title="Page not found"
+        description="There is no page at this address."
       />
       <div className="pub-container" style={{ padding: '120px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-        <div style={{ fontSize: 72 }}>🔍</div>
-        <h1 style={{ fontSize: 32, fontWeight: 800 }}>404 Node Not Found</h1>
-        <p style={{ color: 'var(--text-secondary)', maxDWidth: 460, lineHeight: 1.6 }}>
-          The requested URL path segment was not matched on this CyberSentinel server console.
+        <h1 style={{ fontSize: 32, fontWeight: 600 }}>Page not found</h1>
+        <p style={{ color: 'var(--text-secondary)', maxWidth: 460, lineHeight: 1.6 }}>
+          There is no page at this address. It may have moved, or the link may be wrong.
         </p>
         <Link to="/" className="btn-pub btn-pub-primary btn-pub-sm" style={{ marginTop: 12 }}>
-          Back to Homepage
+          Go to the homepage
         </Link>
       </div>
     </>

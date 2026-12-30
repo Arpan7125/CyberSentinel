@@ -17,7 +17,8 @@ When an external feed can't be reached, the page says so instead of inventing da
 **Scanners** — each returns an honest result, degrading to "unscanned" rather than
 guessing when its backing service isn't configured:
 
-- **URL scanner** — reputation and phishing-heuristic analysis of links
+- **URL scanner** — phishing rules that read the address, never the page. The homepage
+  runs the same rules in the browser, without an account or a request
 - **File scanner** — hash lookup via VirusTotal (reports "unscanned" without an API key)
 - **Screenshot analyzer** — OCR text extraction and threat assessment
 - **Phone scam lookup** — number reputation and community reports
@@ -31,8 +32,9 @@ guessing when its backing service isn't configured:
   from [CISA's Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog),
   each entry linked to its primary source. Shows an honest outage notice when the
   feed is unreachable rather than stale or invented advisories.
-- **Scam reporter & community database** — report and browse scams
-- **Real-time threat feed** — live scan events pushed over WebSockets
+- **Scam reporter** — report scams and follow their review; phone lookups show matching reports
+- **Real-time threat feed** — scan events pushed over WebSockets, shown on a demo map
+  that also plays labelled sample events
 
 **Platform**
 
@@ -106,6 +108,21 @@ npm run dev          # serves on http://localhost:5173
 The frontend reads its API base URL from `frontend/.env` (`VITE_API_URL`); copy
 [`frontend/.env.example`](frontend/.env.example) to get started. All `VITE_*` values
 are **public by design** — never put a secret there.
+
+### Tests
+
+```bash
+cd backend && python manage.py test api
+cd frontend && npm test
+```
+
+GitHub Actions runs both on every push.
+
+The link rules exist twice: `backend/api/url_analyzer.py` and
+`frontend/src/utils/urlAnalyzer.js`. To change a rule, change both, and add a link
+to `shared/url-cases.json`, which both test suites read. Brand names, risky endings
+and keywords live in `backend/api/data/url_rules.json`. Copy that file over
+`frontend/src/data/urlRules.json` after editing it; a test fails if they differ.
 
 ### Full stack with Docker
 
