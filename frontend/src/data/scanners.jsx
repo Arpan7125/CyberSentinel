@@ -59,7 +59,7 @@ export const SCANNERS = [
     icon: <Phone size={24} />,
     title: 'Phone lookup',
     summary: 'Shows the region and carrier for a number, plus any scam reports about it.',
-    checks: ['Number format, region and carrier', 'Reports from the community database'],
+    checks: ['Number format, region and carrier', 'Scam reports from other users'],
     limit: 'A number with no reports may still be a scam.',
   },
   {
@@ -74,8 +74,8 @@ export const SCANNERS = [
     id: 'community',
     icon: <Users size={24} />,
     title: 'Community reports',
-    summary: 'Lets people report scams and search what others have reported.',
-    checks: ['Search by number, link or description'],
-    limit: 'Reports come from users.',
+    summary: 'Lets you report a scam and follow whether staff have reviewed it.',
+    checks: ['Search your own reports by number, link or description'],
+    limit: 'You see your own reports. Only a phone lookup shows what others reported.',
   },
 ];

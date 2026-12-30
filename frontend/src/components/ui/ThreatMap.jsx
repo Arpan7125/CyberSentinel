@@ -52,7 +52,7 @@ export default function ThreatMap() {
         color: SEVERITY_COLOR[evt.risk_level] || '#ff3b30',
         scanType: evt.scan_type || 'Platform Scan',
         riskScore: evt.risk_score || 85,
-        detail: evt.detail || 'Live Scan Telemetry Event',
+        detail: evt.detail || 'Real scan',
         source: 'SFO',
         target: 'NYC',
         timestamp: new Date(evt.created_at || Date.now()).toLocaleTimeString(),
@@ -61,7 +61,7 @@ export default function ThreatMap() {
     },
   });
 
-  // Load initial telemetry & start continuous live feed ticker
+  // Made-up events, so the map has something to show. The header says so.
   useEffect(() => {
     const initialLogs = [
       { id: 'log-1', severity: 'Critical', color: '#ff3b30', scanType: 'Email Protection', riskScore: 94, source: 'NYC', target: 'FRA', detail: 'HTML/Phish.Agent Trojan', timestamp: new Date(Date.now() - 8000).toLocaleTimeString() },
@@ -153,9 +153,9 @@ export default function ThreatMap() {
           <div>
             <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8, color: '#1e293b' }}>
               <Activity size={18} color="#0b57d0" />
-              Global Threat Intelligence Center
+              Threat map demo
             </h3>
-            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{feedLive ? 'Live — streaming real scan events' : 'Reconnecting…'}</span>
+            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{feedLive ? 'Made-up sample events, plus real scans as they happen. Locations are not real.' : 'Made-up sample events. Locations are not real.'}</span>
           </div>
         </div>
 
