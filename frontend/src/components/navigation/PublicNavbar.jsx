@@ -65,7 +65,7 @@ export default function PublicNavbar() {
         <div className="pub-navbar-inner">
           {/* Logo */}
           <Link to="/" className="pub-logo" aria-label="CyberSentinel home">
-            <img src="/logo.svg" alt="" width="36" height="36" className="pub-logo-img" />
+            <span className="pub-logo-mark" aria-hidden="true" />
             <div className="pub-logo-text">
               <span className="pub-logo-name">CyberSentinel</span>
               <span className="pub-logo-tag">Security Platform</span>

@@ -27,7 +27,7 @@ export default function SolutionsPage() {
           {SCANNERS.map((s, i) => (
             <ScrollReveal key={s.id} delay={(i % 3) * 70} threshold={0.15}>
             <Tilt3D id={s.id} role="article" max={4} className="glass-card" style={{ height: '100%', padding: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <span style={{ color: 'var(--accent)' }}>{s.icon}</span>
+              <span style={{ color: 'var(--accent-text)' }}>{s.icon}</span>
               <h2 style={{ fontSize: 19, fontWeight: 700 }}>{s.title}</h2>
               <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7 }}>{s.summary}</p>
               <ul style={{ paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13.5, lineHeight: 1.6 }}>

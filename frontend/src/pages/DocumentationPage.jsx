@@ -50,7 +50,7 @@ export default function DocumentationPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 {sec.links.map((link, idx) => (
                   <a key={idx} href={link.href} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
-                    <h4 style={{ fontSize: 14, fontWeight: 700, color: 'var(--accent)' }}>{link.label}</h4>
+                    <h4 style={{ fontSize: 14, fontWeight: 700, color: 'var(--accent-text)' }}>{link.label}</h4>
                     <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 4 }}>{link.desc}</p>
                   </a>
                 ))}
