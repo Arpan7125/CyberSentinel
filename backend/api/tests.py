@@ -1,9 +1,11 @@
 import json
 import re
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from rest_framework import status
@@ -170,6 +172,27 @@ class PublicEndpointsTestCase(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(ScanLog.objects.count(), 1)
         self.assertEqual(ScanLog.objects.first().scan_type, 'URL')
+
+    @override_settings(VIRUSTOTAL_API_KEY='')
+    def test_file_analysis_endpoint_without_virustotal(self):
+        upload = SimpleUploadedFile("notes.txt", b"hello", content_type="text/plain")
+        response = self.client.post(reverse('analyze-file'), {"file": upload}, format='multipart')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    @override_settings(VIRUSTOTAL_API_KEY='test-key')
+    def test_file_analysis_endpoint_names_what_virustotal_found(self):
+        report = {"data": {"attributes": {
+            "last_analysis_stats": {"malicious": 5, "undetected": 65},
+            "last_analysis_results": {"a": {"category": "malicious", "result": "Trojan.Test"}},
+        }}}
+        reply = Mock(status_code=200, json=lambda: report)
+        with patch('api.views.requests.get', return_value=reply):
+            response = self.client.post(
+                reverse('analyze-file'),
+                {"file": SimpleUploadedFile("notes.txt", b"hello")}, format='multipart')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["risk_level"], "Critical")
+        self.assertIn("Trojan.Test (5 engines)", str(response.data))
 
     def test_dashboard_stats_empty_state(self):
         response = self.client.get(reverse('dashboard-stats'))

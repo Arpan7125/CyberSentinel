@@ -348,6 +348,35 @@ logger = logging.getLogger(__name__)
 # request cannot exhaust a worker (see MAX_UPLOAD_BYTES at the top of this module).
 
 
+def _vt_threat_label(vt_data, malicious):
+    """Prefer the malware family names the engines actually assigned over the
+    file's own (attacker-chosen) name."""
+    results = vt_data.get("last_analysis_results", {}) or {}
+    names = [
+        r.get("result") for r in results.values()
+        if r.get("category") == "malicious" and r.get("result")
+    ]
+    if names:
+        # The most frequently assigned label is the most reliable family name.
+        top = max(set(names), key=names.count)
+        return f"{top} ({malicious} engines)"
+    return f"Malware detected ({malicious} engines)"
+
+
+def _virustotal_key(user):
+    """A user's own VirusTotal key takes precedence over the platform key, so a
+    customer can use their own quota. Returns '' when neither is configured."""
+    if user is not None and user.is_authenticated:
+        try:
+            from .models import UserIntegration
+            config = UserIntegration.objects.filter(user=user).first()
+            if config and config.virustotal_api_key.strip():
+                return config.virustotal_api_key.strip()
+        except Exception:
+            logger.exception("Could not read the user's VirusTotal key; using the platform key")
+    return settings.VIRUSTOTAL_API_KEY
+
+
 class FileAnalysisView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = SCAN_THROTTLES
