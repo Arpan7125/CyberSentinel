@@ -16,7 +16,7 @@ const ITEMS = [
   },
   {
     title: 'Deleting it',
-    body: 'Go to Settings, then Danger Zone, then Delete My Account. This removes your account, profile and scan history, and cannot be undone.',
+    body: 'Go to Settings, then Danger Zone, then Delete My Account. This removes your account, profile and the scans linked to it, and cannot be undone. Scam reports you submitted are kept, but no longer linked to you.',
   },
 ];
 

@@ -543,7 +543,11 @@ class ProfileView(APIView):
         if user.is_staff or user.is_superuser:
             return Response({'error': 'Administrator accounts cannot be deleted self-service.'},
                             status=status.HTTP_403_FORBIDDEN)
-        user.delete()
+        # The privacy policy promises this. ScanLog.user is SET_NULL, so the rows
+        # would otherwise outlive the account.
+        with transaction.atomic():
+            user.scan_logs.all().delete()
+            user.delete()
         return Response({'message': 'Account deleted successfully.'}, status=status.HTTP_200_OK)
 
 

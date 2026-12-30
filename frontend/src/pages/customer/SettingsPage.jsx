@@ -143,7 +143,7 @@ export default function SettingsPage() {
       <div className="glass-card" style={{ padding: 28, border: '1px solid var(--accent-red)' }}>
         <h3 className="section-title" style={{ color: 'var(--accent-red)' }}>Danger Zone</h3>
         <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 8, marginBottom: 16 }}>
-          Permanently delete your CyberSentinel account. Scans and scam reports you submitted are kept, but no longer linked to you.
+          Permanently delete your CyberSentinel account. This also deletes your scan history. Scam reports you submitted are kept, but no longer linked to you.
         </p>
         <button
           className="btn-pub btn-pub-danger btn-pub-sm"

@@ -443,8 +443,7 @@ def _build_recommendations(user, window, by_type, trajectory, critical):
             'priority': 'high',
             'title': 'Your threat exposure is rising',
             'detail': (
-                'Recent scans are scoring higher than your earlier ones, which usually '
-                'means your address has been added to an active target list. Treat '
+                'Recent scans are scoring higher than your earlier ones. Treat '
                 'unsolicited messages with extra suspicion over the next few weeks.'
             ),
             'basis': (
@@ -466,27 +465,14 @@ def _build_recommendations(user, window, by_type, trajectory, critical):
             'action': '/dashboard/url-scanner',
         })
 
-    profile = getattr(user, 'profile', None)
-    if profile is not None and not profile.mfa_enabled:
-        recommendations.append({
-            'priority': 'high',
-            'title': 'Two-factor authentication is off',
-            'detail': (
-                'A stolen password alone would be enough to reach your CyberSentinel '
-                'account. Turn on 2FA in account security.'
-            ),
-            'basis': 'MFA disabled on your profile',
-            'action': '/dashboard/account-security',
-        })
-
     from .models import ConnectedAccount
     if not ConnectedAccount.objects.filter(user=user, status='connected').exists():
         recommendations.append({
             'priority': 'low',
-            'title': 'Connect an inbox for continuous scanning',
+            'title': 'Connect Gmail to check recent mail',
             'detail': (
                 'Right now you only see threats you paste in manually. Connecting Gmail '
-                'lets CyberSentinel scan incoming mail as it arrives.'
+                'lets CyberSentinel check your five latest messages whenever you sync.'
             ),
             'basis': 'No connected accounts',
             'action': '/dashboard/integrations',

@@ -14,6 +14,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from .crypto import mask
+from .consent import has_granted_data_consent
 from .models import ScanLog
 from .ml_classifier import classifier
 from .throttles import SmsThrottle
@@ -175,9 +176,9 @@ def sync_gmail_real(user, access_token):
             analysis = classifier.analyze_text(scan_content)
 
             log_entry = ScanLog.objects.create(
-                user=user,
+                user=user if has_granted_data_consent(user) else None,
                 scan_type='TEXT',
-                input_content=body_text,
+                input_content=body_text[:200] + ('...' if len(body_text) > 200 else ''),
                 sender=sender,
                 subject=subject,
                 risk_score=analysis["risk_score"],

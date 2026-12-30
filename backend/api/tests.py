@@ -1226,3 +1226,51 @@ class DeveloperApiKeyAuthenticationTests(APITestCase):
         api_client.credentials(HTTP_AUTHORIZATION='Api-Key cs_live_not_a_real_key')
         response = api_client.get(reverse('auth-profile'))
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+@NO_THROTTLE
+class PrivacyPromiseTests(APITestCase):
+    """The privacy policy describes these behaviours, so they have to hold."""
+
+    def setUp(self):
+        from .models import UserProfile
+        self.user = User.objects.create_user('amy', password='S3cure!pass-word')
+        self.profile, _ = UserProfile.objects.get_or_create(user=self.user)
+        self.client.force_authenticate(user=self.user)
+
+    def test_deleting_an_account_deletes_its_scans_only(self):
+        ScanLog.objects.create(user=self.user, scan_type='TEXT', input_content='mine', risk_score=0, risk_level='Low')
+        ScanLog.objects.create(user=None, scan_type='TEXT', input_content='other', risk_score=0, risk_level='Low')
+        response = self.client.delete('/api/auth/profile/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(ScanLog.objects.values_list('input_content', flat=True)), ['other'])
+
+    def _sync(self, consent):
+        from unittest import mock
+        from . import integrations_views
+        self.profile.data_consent = consent
+        self.profile.save()
+        gmail = mock.MagicMock()
+        messages = gmail.users().messages()
+        messages.list().execute.return_value = {'messages': [{'id': '1'}]}
+        messages.get().execute.return_value = {'snippet': 'x' * 900, 'payload': {'headers': []}}
+        with mock.patch.object(integrations_views, 'GOOGLE_LIBS_AVAILABLE', True), \
+                mock.patch.object(integrations_views, '_gmail_credentials', return_value=(mock.Mock(), None)), \
+                mock.patch.object(integrations_views, 'build', return_value=gmail, create=True):
+            self.assertIsNotNone(integrations_views.sync_gmail_real(self.user, 'token'))
+        return ScanLog.objects.get()
+
+    def test_gmail_scans_are_not_linked_when_sharing_is_declined(self):
+        log = self._sync('declined')
+        self.assertIsNone(log.user)
+        self.assertEqual(len(log.input_content), 203)
+
+    def test_gmail_scans_are_linked_when_sharing_is_granted(self):
+        self.assertEqual(self._sync('granted').user, self.user)
+
+    def test_no_advice_to_use_features_that_do_not_exist(self):
+        from .analytics_views import _build_recommendations
+        ScanLog.objects.create(user=self.user, scan_type='TEXT', input_content='x', risk_score=0, risk_level='Low')
+        text = str(_build_recommendations(self.user, ScanLog.objects.filter(user=self.user), {}, {}, 0))
+        self.assertNotIn('2FA', text)
+        self.assertNotIn('as it arrives', text)

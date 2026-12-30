@@ -73,14 +73,14 @@ INTENTS = [
         "name": "two_factor",
         "patterns": [r"\b2fa\b", r"\btwo.factor\b", r"\bmfa\b", r"\bmulti.factor\b", r"\bauthenticator\b", r"\btotp\b"],
         "responses": [
-            "**Two-Factor Authentication (2FA)** adds a second layer of security to your accounts.\n\nEven if someone steals your password, they still need your physical device to log in.\n\n**Best 2FA methods (ranked):**\n1. **Hardware keys** (YubiKey) — most secure\n2. **Authenticator apps** (Google Authenticator, Authy) — very secure\n3. **SMS codes** — convenient but vulnerable to SIM-swapping\n\nEnable 2FA on all your critical accounts today. Your Account Security page shows your 2FA status!"
+            "**Two-Factor Authentication (2FA)** adds a second layer of security to your accounts.\n\nEven if someone steals your password, they still need your physical device to log in.\n\n**Best 2FA methods (ranked):**\n1. **Hardware keys** (YubiKey) — most secure\n2. **Authenticator apps** (Google Authenticator, Authy) — very secure\n3. **SMS codes** — convenient but vulnerable to SIM-swapping\n\nEnable 2FA on all your critical accounts today."
         ]
     },
     {
         "name": "data_breach",
         "patterns": [r"\bdata breach\b", r"\bhacked\b", r"\baccount.*compromised\b", r"\bleaked\b", r"\bmy.*data\b", r"\bbreached\b", r"\bstolen.*data\b"],
         "responses": [
-            "**If you think your data was breached:**\n\n1. **Change your password immediately** on the affected service\n2. **Change it everywhere** you used the same password (yes, all of them)\n3. **Enable 2FA** right now if you haven't already\n4. Check **haveibeenpwned.com** to see which of your accounts were exposed\n5. **Monitor your bank statements** for suspicious transactions\n6. Report to our platform's **Scam Reporter** to help protect others\n\nOur Account Security page can also help you assess your current exposure!"
+            "**If you think your data was breached:**\n\n1. **Change your password immediately** on the affected service\n2. **Change it everywhere** you used the same password (yes, all of them)\n3. **Enable 2FA** right now if you haven't already\n4. Check **haveibeenpwned.com** to see which of your accounts were exposed\n5. **Monitor your bank statements** for suspicious transactions\n6. Report to our platform's **Scam Reporter** to help protect others"
         ]
     },
     {

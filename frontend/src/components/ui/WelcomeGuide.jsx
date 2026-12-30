@@ -50,7 +50,7 @@ export default function WelcomeGuide({ onDismiss }) {
               <div style={{ color: 'var(--accent-purple)' }}><Mail size={24} /></div>
               <div>
                 <h4 style={{ fontSize: 16, fontWeight: 600, margin: '0 0 4px 0' }}>Analyze Threats Instantly</h4>
-                <p style={{ fontSize: 14, color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>Use the scanners to check suspicious emails, URLs, files, and screenshots using our AI vision models.</p>
+                <p style={{ fontSize: 14, color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>Use the scanners to check suspicious emails, links, files and screenshots.</p>
               </div>
             </div>
             
@@ -65,8 +65,8 @@ export default function WelcomeGuide({ onDismiss }) {
             <div style={{ display: 'flex', gap: 16 }}>
               <div style={{ color: 'var(--accent-orange)' }}><Globe size={24} /></div>
               <div>
-                <h4 style={{ fontSize: 16, fontWeight: 600, margin: '0 0 4px 0' }}>Community Driven</h4>
-                <p style={{ fontSize: 14, color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>Report new scams you encounter to protect the global community and view recent scam intel.</p>
+                <h4 style={{ fontSize: 16, fontWeight: 600, margin: '0 0 4px 0' }}>Report a Scam</h4>
+                <p style={{ fontSize: 14, color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>Report scams you come across and follow whether staff have reviewed them.</p>
               </div>
             </div>
           </div>
