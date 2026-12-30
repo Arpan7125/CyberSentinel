@@ -1,4 +1,6 @@
+import json
 import re
+from pathlib import Path
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
@@ -14,7 +16,13 @@ from .models import (
     PasswordResetOTP, PaymentInvoice, ScamReport, ScanLog, SubscriptionPlan,
     SupportTicket, TicketReply, UserIntegration, UserSubscription,
 )
-from .url_analyzer import analyze_url
+from .url_analyzer import analyze_url, validate_url_shape
+
+REPO = Path(__file__).resolve().parents[2]
+#: Also read by frontend/src/utils/urlAnalyzer.test.js, so both versions agree.
+CASES = json.loads((REPO / 'shared/url-cases.json').read_text(encoding='utf-8'))
+API_RULES = REPO / 'backend/api/data/url_rules.json'
+BROWSER_RULES = REPO / 'frontend/src/data/urlRules.json'
 
 # Throttling is exercised by its own test below. Everywhere else it would make
 # results depend on how many requests earlier tests happened to make.
@@ -107,6 +115,35 @@ class UrlAnalyzerTestCase(TestCase):
         result = analyze_url("https://www.google.com")
         self.assertEqual(result["risk_score"], 0.0)
         self.assertEqual(result["risk_level"], "Low")
+
+
+class SharedUrlCaseTests(TestCase):
+    def test_shared_scored_cases(self):
+        for case in CASES["scored"]:
+            with self.subTest(case["url"]):
+                result = analyze_url(case["url"])
+                self.assertEqual(result["risk_score"], case["score"])
+                self.assertEqual(result["risk_level"], case["level"])
+                self.assertEqual([i["type"] for i in result["threat_indicators"]], case["rules"])
+                self.assertEqual(
+                    min(100, sum(i["points"] for i in result["threat_indicators"])), case["score"])
+
+    def test_shared_rejected_cases(self):
+        for case in CASES["rejected"]:
+            with self.subTest(case["url"]):
+                self.assertEqual(validate_url_shape(case["url"]), case["error"])
+
+    def test_length_limit(self):
+        self.assertEqual(
+            validate_url_shape("https://example.com/" + "a" * 2048), "That link is too long to check.")
+
+    def test_rule_data_matches_the_browser_copy(self):
+        self.assertEqual(API_RULES.read_bytes(), BROWSER_RULES.read_bytes())
+
+    def test_official_domain_wording_makes_no_safety_claim(self):
+        text = " ".join(analyze_url("https://www.paypal.com")["recommendations"])
+        self.assertIn("This is PayPal's own domain. The page itself was not checked", text)
+        self.assertNotIn("safe", text.lower())
 
 
 @NO_THROTTLE

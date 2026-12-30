@@ -120,9 +120,6 @@ class UrlAnalysisView(APIView):
                             status=status.HTTP_400_BAD_REQUEST)
 
         url = url.strip()
-        if len(url) > 2048:
-            return Response({"error": "That link is too long to check."},
-                            status=status.HTTP_400_BAD_REQUEST)
 
         # Refuse input that is not a web address rather than scoring it. The old
         # behaviour ran anything through the analyser, so "hello world" came back

@@ -1,0 +1,29 @@
+{
+  "scored": [
+    {"url": "https://www.google.co.in", "score": 0, "level": "Low", "rules": []},
+    {"url": "https://amazon.jobs/en", "score": 0, "level": "Low", "rules": []},
+    {"url": "https://purchase.com", "score": 0, "level": "Low", "rules": []},
+    {"url": "https://pineapple.com", "score": 0, "level": "Low", "rules": []},
+    {"url": "linkedin.com/in/someone", "score": 0, "level": "Low", "rules": []},
+    {"url": "https://www.paypal.com/signin", "score": 0, "level": "Low", "rules": []},
+    {"url": "www.paypal.com:443", "score": 0, "level": "Low", "rules": []},
+    {"url": "  HTTPS://WWW.GOOGLE.COM./  ", "score": 0, "level": "Low", "rules": []},
+    {"url": "https://evil.blogspot.com/login", "score": 10, "level": "Low", "rules": ["Suspicious Keywords in Path"]},
+    {"url": "https://user:x@evil.com", "score": 40, "level": "Medium", "rules": ["Text Before @"]},
+    {"url": "https://safe@paypal.com", "score": 40, "level": "Medium", "rules": ["Text Before @"]},
+    {"url": "https://xn--pypal-4ve.com", "score": 30, "level": "Medium", "rules": ["Encoded International Name"]},
+    {"url": "https://münchen.example/", "score": 30, "level": "Medium", "rules": ["Encoded International Name"]},
+    {"url": "http://evil.example\\@paypal.com/login", "score": 30, "level": "Medium", "rules": ["Unencrypted Protocol", "Suspicious Keywords in Path"]},
+    {"url": "https://secure.apple.com.verify-id.example/", "score": 75, "level": "High", "rules": ["Excessive Subdomains", "Brand Spoofing"]},
+    {"url": "http://192.168.1.10/login", "score": 80, "level": "Critical", "rules": ["IP Address Host", "Unencrypted Protocol", "Suspicious Keywords in Path"]},
+    {"url": "http://paypal.com.account-check.example/login", "score": 90, "level": "Critical", "rules": ["Unencrypted Protocol", "Brand Spoofing", "Suspicious Keywords in Path"]},
+    {"url": "http://paypa1-verify.xyz/signin", "score": 100, "level": "Critical", "rules": ["Unencrypted Protocol", "Suspicious Top Level Domain (TLD)", "Typosquatting Detection", "Suspicious Keywords in Path"]}
+  ],
+  "rejected": [
+    {"url": "", "error": "Enter the link you want checked."},
+    {"url": "hello world", "error": "That doesn't look like a link — web addresses don't contain spaces."},
+    {"url": "notadomain", "error": "That doesn't look like a full web address. Include the domain ending, e.g. example.com."},
+    {"url": "http://[::1]/", "error": "That doesn't look like a full web address. Include the domain ending, e.g. example.com."},
+    {"url": "javascript:alert(1)", "error": "Only http and https links can be checked, not 'javascript:'."}
+  ]
+}
