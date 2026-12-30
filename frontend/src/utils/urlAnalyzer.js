@@ -49,7 +49,7 @@ function namedBrand(host) {
   return RULES.brands.find((b) => (b.match === 'word' ? words : host).includes(b.key));
 }
 
-function recommendationsFor(level, official) {
+function recommendationsFor(score, level, official) {
   if (official) return [`This is ${official.name}'s own domain. The page itself was not checked.`];
   if (level === 'High' || level === 'Critical') {
     return [
@@ -67,7 +67,7 @@ function recommendationsFor(level, official) {
     ];
   }
   return [
-    'No warning signs were found in this URL. That is not a guarantee it is safe.',
+    `${score ? 'Only minor warning signs were found.' : 'No warning signs were found in this URL.'} That is not a guarantee it is safe.`,
     'Always check the browser address bar to ensure you are on the correct site.',
     'A padlock only means the connection is encrypted. Phishing sites have one too.',
   ];
@@ -152,6 +152,6 @@ export function analyzeUrl(value) {
       brand_spoofing: spoofed !== null,
       spoofed_brand: spoofed,
     },
-    recommendations: recommendationsFor(level, hasUserinfo ? undefined : official),
+    recommendations: recommendationsFor(score, level, hasUserinfo ? undefined : official),
   };
 }

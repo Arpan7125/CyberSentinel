@@ -394,7 +394,7 @@ export default function ThreatMap() {
                 }}
               >
                 <div style={{ fontWeight: 800, color: '#0b57d0', textTransform: 'uppercase', marginBottom: 2 }}>{node.code} Global Monitoring Node</div>
-                <div style={{ color: 'var(--text-secondary)' }}>Active telemetry node — streaming platform threat blips live.</div>
+                <div style={{ color: 'var(--text-secondary)' }}>A marker for the demo. No scans are located here.</div>
               </div>
             );
           })}
@@ -462,9 +462,9 @@ export default function ThreatMap() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, borderBottom: '1px solid #e2e8f0', paddingBottom: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <Terminal size={14} color="#0b57d0" />
-              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', color: '#1e293b' }}>REALTIME TELEMETRY LOG</span>
+              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', color: '#1e293b' }}>EVENT LOG</span>
             </div>
-            <span style={{ fontSize: 9.5, fontWeight: 700, color: 'var(--accent-green)', background: 'rgba(52,199,89,0.1)', padding: '2px 6px', borderRadius: 4 }}>LIVE STREAM</span>
+            <span style={{ fontSize: 9.5, fontWeight: 700, color: 'var(--text-secondary)', background: '#f1f5f9', padding: '2px 6px', borderRadius: 4 }}>DEMO</span>
           </div>
 
           {/* Log Stream Area */}

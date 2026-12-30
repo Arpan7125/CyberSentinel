@@ -118,7 +118,7 @@ def _named_brand(host):
     return None
 
 
-def _recommendations(level, official):
+def _recommendations(score, level, official):
     if official:
         return [f"This is {official['name']}'s own domain. The page itself was not checked."]
     if level in ("High", "Critical"):
@@ -135,7 +135,8 @@ def _recommendations(level, official):
             "If this link came from someone you don't know, don't open it.",
         ]
     return [
-        "No warning signs were found in this URL. That is not a guarantee it is safe.",
+        ("Only minor warning signs were found." if score else "No warning signs were found in this URL.")
+        + " That is not a guarantee it is safe.",
         "Always check the browser address bar to ensure you are on the correct site.",
         "A padlock only means the connection is encrypted. Phishing sites have one too.",
     ]
@@ -209,5 +210,5 @@ def analyze_url(url_string):
             "brand_spoofing": spoofed is not None,
             "spoofed_brand": spoofed,
         },
-        "recommendations": _recommendations(level, None if has_userinfo else official),
+        "recommendations": _recommendations(score, level, None if has_userinfo else official),
     }

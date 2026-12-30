@@ -39,3 +39,10 @@ test('an official domain is never called safe', () => {
   assert.match(text, /This is PayPal's own domain\. The page itself was not checked/);
   assert.doesNotMatch(text, /safe/i);
 });
+
+test('advice on a low score matches what was found', () => {
+  assert.equal(
+    analyzeUrl('https://evil.blogspot.com/login').recommendations[0],
+    'Only minor warning signs were found. That is not a guarantee it is safe.',
+  );
+});

@@ -139,6 +139,10 @@ class SharedUrlCaseTests(TestCase):
         self.assertEqual(
             validate_url_shape("https://example.com/" + "a" * 2048), "That link is too long to check.")
 
+    def test_low_score_advice_matches_what_was_found(self):
+        advice = analyze_url("https://evil.blogspot.com/login")["recommendations"][0]
+        self.assertEqual(advice, "Only minor warning signs were found. That is not a guarantee it is safe.")
+
     def test_rule_data_matches_the_browser_copy(self):
         self.assertEqual(API_RULES.read_bytes(), BROWSER_RULES.read_bytes())
 
