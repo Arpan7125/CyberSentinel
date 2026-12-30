@@ -18,8 +18,8 @@ MAX_URL_CHARS = 2048
 #: cannot reason about, and is rejected outright rather than scored.
 ALLOWED_SCHEMES = {"http", "https"}
 
-_SCHEME_RE = re.compile(r"^([a-z][a-z0-9+.-]*)://", re.I)
-_BARE_SCHEME_RE = re.compile(r"^([a-z][a-z0-9+.-]*):", re.I)
+_SCHEME_RE = re.compile(r"^([a-z][a-z0-9+.-]*)://", re.I | re.A)
+_BARE_SCHEME_RE = re.compile(r"^([a-z][a-z0-9+.-]*):", re.I | re.A)
 
 #: Hostname label rules: letters, digits, and hyphens, not starting or ending
 #: with a hyphen, joined by dots, with a final label of at least two letters
@@ -95,7 +95,7 @@ def validate_url_shape(url_string):
         try:
             host = host.encode("idna").decode("ascii").lower()
         except UnicodeError:
-            return "That domain name isn't valid."
+            return "That doesn't look like a valid web address. Check it for typos."
     if not _HOSTNAME_RE.match(host):
         return "That doesn't look like a valid web address. Check it for typos."
     return None

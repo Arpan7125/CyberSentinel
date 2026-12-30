@@ -9,6 +9,8 @@
  * match `MAX_UPLOAD_BYTES` / `MAX_SCAN_TEXT_CHARS` in settings.
  */
 
+import { IPV4_PATTERN, splitLink } from './urlAnalyzer.js';
+
 /** Matches the backend's MAX_UPLOAD_BYTES default. */
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
@@ -26,8 +28,7 @@ export const ACCEPTED_IMAGE_TYPES = [
 /** For the `accept` attribute on a screenshot file input. */
 export const IMAGE_ACCEPT_ATTRIBUTE = '.png,.jpg,.jpeg,.webp,.tif,.tiff,.bmp,image/*';
 
-const HOSTNAME_PATTERN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
-const IPV4_PATTERN = /^(?:\d{1,3}\.){3}\d{1,3}$/;
+const HOSTNAME_PATTERN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,58}[a-z0-9])$/;
 
 /**
  * Check that a string is a web address we can scan.
@@ -41,51 +42,43 @@ export function validateUrl(value) {
   const candidate = (value || '').trim();
 
   if (!candidate) return 'Enter the link you want checked.';
-  if (candidate.length > 2048) return 'That link is too long to check.';
+  if ([...candidate].length > 2048) return 'That link is too long to check.';
   if (/\s/.test(candidate)) {
     return "That doesn't look like a link — web addresses don't contain spaces.";
   }
 
-  const schemeMatch = candidate.match(/^([a-z][a-z0-9+.-]*):\/\//i);
-  if (schemeMatch) {
-    const scheme = schemeMatch[1].toLowerCase();
-    if (scheme !== 'http' && scheme !== 'https') {
-      return `Only http and https links can be checked, not '${scheme}:'.`;
-    }
-  } else if (/^[a-z][a-z0-9+.-]*:/i.test(candidate)) {
-    const head = candidate.split(':', 1)[0].toLowerCase();
+  let { scheme, host } = splitLink(candidate);
+  if (!scheme) {
     // "example.com:8080" is a port; "javascript:alert(1)" is a scheme.
-    if (!head.includes('.')) {
-      return `Only http and https links can be checked, not '${head}:'.`;
-    }
+    const bare = candidate.match(/^([a-z][a-z0-9+.-]*):/i);
+    if (bare && !bare[1].includes('.')) scheme = bare[1].toLowerCase();
   }
-
-  let host;
-  try {
-    const parsed = new URL(candidate.includes('://') ? candidate : `http://${candidate}`);
-    host = parsed.hostname.toLowerCase().replace(/\.$/, '');
-  } catch {
-    return "That doesn't look like a valid web address. Check it for typos.";
+  if (scheme && scheme !== 'http' && scheme !== 'https') {
+    return `Only http and https links can be checked, not '${scheme}:'.`;
   }
 
   if (!host) {
     return "That doesn't look like a link. Include the site address, e.g. example.com/page.";
   }
-
   if (IPV4_PATTERN.test(host)) {
     return host.split('.').every((part) => Number(part) <= 255)
       ? null
       : "That IP address isn't valid.";
   }
-
-  // A bracketed IPv6 literal survives the URL parser; treat it as valid.
-  if (host.startsWith('[')) return null;
-
   if (!host.includes('.')) {
     return "That doesn't look like a full web address. Include the domain ending, e.g. example.com.";
   }
 
-  // `new URL` already converts an internationalised domain to punycode.
+  if (/[^\x00-\x7f]/.test(host)) {
+    // An internationalised domain: convert to its ASCII form before matching.
+    // `new URL` would decode a percent sign first, which the server does not.
+    if (host.includes('%')) return "That doesn't look like a valid web address. Check it for typos.";
+    try {
+      host = new URL(`http://${host}`).hostname;
+    } catch {
+      return "That doesn't look like a valid web address. Check it for typos.";
+    }
+  }
   if (!HOSTNAME_PATTERN.test(host)) {
     return "That doesn't look like a valid web address. Check it for typos.";
   }
