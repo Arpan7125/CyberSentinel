@@ -22,19 +22,19 @@ export default function ApiSandbox() {
     text: {
       method: 'POST',
       path: '/api/analyze/text/',
-      description: 'Analyze incoming email/SMS body texts for language patterns and social engineering cues using Scikit-learn NLP models.',
+      description: 'Checks message text for scam wording and risky links, using a scikit-learn model and a set of rules.',
       defaultPayload: '{\n  "text": "URGENT: Your account has been suspended! Verify details now at http://secure-bank-login.net"\n}'
     },
     url: {
       method: 'POST',
       path: '/api/analyze/url/',
-      description: 'Evaluate brand spoofing, character typosquatting homographs, suspicious TLD suffixes, and path subdomains.',
+      description: 'Checks the address for brand names, look-alike spellings, risky endings and extra subdomains. The page is never opened.',
       defaultPayload: '{\n  "url": "http://paypa1-security-verification.xyz/signin"\n}'
     },
     screenshot: {
       method: 'POST',
       path: '/api/analyze/screenshot/',
-      description: 'Upload a screenshot image. Parses textual segments using EasyOCR and runs threat logs pipelines.',
+      description: 'Upload a screenshot image. Reads the text with OCR.space or EasyOCR, depending on the server, then checks that text.',
       defaultPayload: '[Multipart Form Data: "image" file binary]'
     }
   };
@@ -119,7 +119,7 @@ export default function ApiSandbox() {
       <div className="page-header">
         <div>
           <h2 className="page-title text-gradient-orange">DEVELOPER SANDBOX</h2>
-          <p className="page-subtitle">INTEGRATE CLASSIFICATION AGENTS DIRECTLY INTO EXTERNAL SERVERS AND FIREWALLS</p>
+          <p className="page-subtitle">TRY THE SCAN API AND COPY SAMPLE CODE</p>
         </div>
       </div>
 
@@ -166,7 +166,7 @@ export default function ApiSandbox() {
                     </span>
                     <div>
                       <strong style={{ fontSize: 13, display: 'block', color: 'var(--text-primary)', textTransform: 'uppercase' }}>
-                        {ep === 'text' ? 'Linguistic NLP classifier' : ep === 'url' ? 'URL Reputation heuristics' : 'Optical OCR extractor'}
+                        {ep === 'text' ? 'Linguistic NLP classifier' : ep === 'url' ? 'URL address rules' : 'Optical OCR extractor'}
                       </strong>
                       <span className="mono-display" style={{ fontSize: 9.5, color: 'var(--text-muted)', marginTop: 2, display: 'block' }}>
                         {endpoints[ep].method} // {endpoints[ep].path}
@@ -279,7 +279,7 @@ export default function ApiSandbox() {
           {/* JSON Response Panel */}
           <div className="glass-card" style={{ padding: 24, flex: 1, display: 'flex', flexDirection: 'column', minHeight: 280 }}>
             <span className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-              <Code2 size={14} style={{ color: 'var(--accent-orange)' }} /> TELEMETRY OUTPUT STREAM
+              <Code2 size={14} style={{ color: 'var(--accent-orange)' }} /> RESPONSE
             </span>
 
             {jsonResponse ? (

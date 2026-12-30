@@ -3,7 +3,7 @@ import { integrationsService } from '../../services/api';
 import { useNotifications } from '../../NotificationContext';
 import {
   Mail, Cloud, Users, Briefcase, RefreshCw, CheckCircle2, AlertTriangle,
-  ShieldAlert, Link2, KeyRound, MessageCircle, Plug, Zap, Shield
+  ShieldAlert, Link2, KeyRound, MessageCircle, Plug, Shield
 } from 'lucide-react';
 
 /* ── Brand config ─────────────────────────────────────────────────── */
@@ -25,6 +25,13 @@ const CATEGORY_ICONS = {
   'Productivity': Briefcase,
   'Communication': MessageCircle,
 };
+
+/** What connecting a provider does today. Only Gmail messages are scanned. */
+function providerSummary(p) {
+  if (p.name === 'Gmail') return 'Scans your five most recent inbox messages each time you sync. Read-only.';
+  if (p.real_oauth_available) return 'You can sign in, but nothing from this service is scanned yet.';
+  return 'Not available yet.';
+}
 
 /* ── Connect Modal ────────────────────────────────────────────────── */
 function IntegrationConnectModal({ provider, onClose, onConfirm }) {
@@ -55,7 +62,7 @@ function IntegrationConnectModal({ provider, onClose, onConfirm }) {
 
         <div className="dash-modal-body">
           <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 20, lineHeight: 1.6 }}>
-            {provider.description}
+            {providerSummary(provider)}
           </p>
 
           <div style={{ background: 'var(--bg-secondary)', borderRadius: 10, padding: 16, marginBottom: 20, border: '1px solid var(--border-subtle)' }}>
@@ -189,7 +196,7 @@ function AccountManageModal({ account, onClose, onSync, onDisconnect }) {
             style={{ color: '#FF3B30', border: '1px solid rgba(255,59,48,0.3)', background: 'rgba(255,59,48,0.06)' }}
             onClick={() => onDisconnect(account)}
           >
-            Revoke Access
+            Disconnect
           </button>
           <div style={{ display: 'flex', gap: 10 }}>
             <button className="dash-btn dash-btn-outline" onClick={onClose}>Close</button>
@@ -265,14 +272,14 @@ function ProviderCard({ p, conn, onConnect, onManage, onSync }) {
             background: 'var(--bg-primary)', border: '1px solid var(--border-subtle)',
             fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', flexShrink: 0
           }}>
-            Available
+            {p.real_oauth_available ? 'Available' : 'Not available'}
           </div>
         )}
       </div>
 
       {/* Description */}
       <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0, paddingLeft: 4 }}>
-        {p.description}
+        {providerSummary(p)}
       </p>
 
       {/* Footer */}
@@ -314,9 +321,11 @@ function ProviderCard({ p, conn, onConnect, onManage, onSync }) {
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
               boxShadow: `0 4px 14px ${brand.bg}33`,
               transition: 'opacity 0.15s',
+              ...(p.real_oauth_available ? {} : { opacity: 0.5, cursor: 'not-allowed' }),
             }}
-            onMouseEnter={e => e.currentTarget.style.opacity = '0.88'}
-            onMouseLeave={e => e.currentTarget.style.opacity = '1'}
+            disabled={!p.real_oauth_available}
+            onMouseEnter={e => { if (p.real_oauth_available) e.currentTarget.style.opacity = '0.88'; }}
+            onMouseLeave={e => { if (p.real_oauth_available) e.currentTarget.style.opacity = '1'; }}
             onClick={() => onConnect(p)}
           >
             <Plug size={13} />
@@ -402,18 +411,17 @@ export default function ConnectedAccountsPage() {
       <div className="dash-header" style={{ marginBottom: 24 }}>
         <div>
           <h1 className="dash-title">Connected Accounts</h1>
-          <p className="dash-subtitle">Link third-party services and enable real-time threat monitoring</p>
+          <p className="dash-subtitle">Connect Gmail and scan recent messages when you sync. Other services are not scanned yet.</p>
         </div>
       </div>
 
       {/* ── Stats bar ── */}
       <div style={{
-        display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, marginBottom: 32
+        display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 14, marginBottom: 32
       }}>
         {[
-          { icon: Plug,    label: 'Available Integrations', value: providers.length,  color: 'var(--accent)' },
+          { icon: Plug,    label: 'Available Integrations', value: providers.filter(p => p.real_oauth_available).length,  color: 'var(--accent)' },
           { icon: CheckCircle2, label: 'Connected',         value: totalConnected,    color: '#34C759' },
-          { icon: Zap,     label: 'Protected Services',     value: totalConnected,    color: '#FF9F0A' },
         ].map(({ icon: Icon, label, value, color }) => (
           <div key={label} style={{
             background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',

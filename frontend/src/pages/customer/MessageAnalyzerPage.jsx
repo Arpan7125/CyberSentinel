@@ -123,10 +123,10 @@ export default function MessageAnalyzerPage() {
         highlightedWords: res.highlighted_words || [],
         recommendations: res.recommendations || [],
         category: res.risk_level === 'Low'
-          ? 'Clean / Safe Message'
-          : res.risk_score > 75 ? 'Critical Scam Vector' : 'Suspicious Message',
+          ? 'Few or no scam signs found'
+          : res.risk_score > 75 ? 'Strong scam signs' : 'Suspicious Message',
         evidence: res.threat_indicators ? res.threat_indicators.map(ind => ind.description) : [],
-        explanation: `Our machine learning model analyzed this message and detected a ${res.risk_level.toLowerCase()} risk of social engineering. The content scored ${res.risk_score}% on our phishing classifier.`,
+        explanation: `A trained text model and a set of rules rated this message ${res.risk_level.toLowerCase()} risk, with a score of ${res.risk_score} out of 100.`,
         action: res.recommendations && res.recommendations.length > 0
           ? res.recommendations[0]
           : (res.risk_score > 50 ? 'Delete the message immediately. Do not click any links.' : 'No action required.'),
@@ -302,7 +302,7 @@ export default function MessageAnalyzerPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
             <div>
               <h2 style={{ fontSize: 24, fontWeight: 700 }}>
-                {result.threatScore > 75 ? 'Critical threat' : danger ? 'Suspicious message' : 'Message appears clean'}
+                {result.threatScore > 75 ? 'Critical threat' : danger ? 'Suspicious message' : 'No strong warning signs'}
               </h2>
               <div style={{ fontSize: 16, color: danger ? 'var(--accent-red)' : 'var(--accent-green)', fontWeight: 600, marginTop: 8 }}>
                 {result.category}
@@ -312,7 +312,7 @@ export default function MessageAnalyzerPage() {
               <div style={{ fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 1 }}>
                 <InfoTooltip
                   title="Threat score"
-                  content="A 0–100 estimate of how likely this message is a phishing or scam attempt. It weighs urgency language, embedded URLs, and patterns learned from known scam messages."
+                  content="A 0–100 estimate of how likely this message is a phishing or scam attempt. It combines a text model trained on example messages with rules for urgency, requests for login details, and links."
                 >
                   Threat score
                 </InfoTooltip>
@@ -321,7 +321,7 @@ export default function MessageAnalyzerPage() {
                 {result.threatScore}<span style={{ fontSize: 18, color: 'var(--text-muted)' }}>/100</span>
               </div>
               <div style={{ fontSize: 12, color: danger ? 'var(--accent-red)' : 'var(--accent-green)' }}>
-                Confidence: {result.confidence}
+                Risk level: {result.confidence}
               </div>
             </div>
           </div>

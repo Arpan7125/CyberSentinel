@@ -21,9 +21,9 @@ export default function TermsPage() {
       <section className="page-section">
         <div className="pub-container" style={{ maxWidth: 800 }}>
           <div className="glass-card" style={{ padding: 36, display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <h3 style={{ fontSize: 18, fontWeight: 800 }}>1. Acceptable Telemetry Usage</h3>
+            <h3 style={{ fontSize: 18, fontWeight: 800 }}>1. Acceptable Use</h3>
             <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-              Customers agree not to upload malicious payloads into the scanners with intent to disrupt CyberSentinel host networks. Sandbox execution is intended solely for benign or defensive security evaluations.
+              Do not use the scanners to attack or disrupt CyberSentinel or anyone else. Uploaded files are never run. The scanners are for checking things you think may be harmful.
             </p>
 
             <h3 style={{ fontSize: 18, fontWeight: 800 }}>2. Plan Subscriptions billing</h3>

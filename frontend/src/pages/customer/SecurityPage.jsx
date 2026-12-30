@@ -114,7 +114,7 @@ export default function SecurityPage() {
       <div className="glass-card" style={{ padding: 28 }}>
         <h3 className="section-title" style={{ marginBottom: 12 }}>Platform API Integrations</h3>
         <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 20 }}>
-          Generate cryptographic API keys to connect CyberSentinel telemetry feeds into your local SOC/SIEM platforms or custom endpoints.
+          Create API keys so your own code can call the CyberSentinel API as you.
         </p>
 
         {generatedKey && (

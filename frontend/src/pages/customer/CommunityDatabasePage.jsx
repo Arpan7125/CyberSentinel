@@ -77,35 +77,25 @@ function ScamModal({ scam, onClose }) {
                   <Calendar size={18} color="var(--text-secondary)" />
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 600 }}>First Reported</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 600 }}>Submitted</div>
                   <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>{scam.date}</div>
                 </div>
              </div>
              
              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'var(--bg-tertiary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Users size={18} color="var(--text-secondary)" />
-                </div>
-                <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 600 }}>Submitted</div>
-                  <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>{scam.date}</div>
-                </div>
-             </div>
-
-             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'var(--bg-tertiary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Shield size={18} color="var(--text-secondary)" />
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 600 }}>Analysis</div>
-                  <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>AI & Analyst Verified</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 600 }}>Review status</div>
+                  <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>{scam.status}</div>
                 </div>
              </div>
           </div>
 
           <div>
             <h3 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <AlertTriangle size={16} color={statusColor} /> Threat Details & Indicators
+              <AlertTriangle size={16} color={statusColor} /> What was reported
             </h3>
             <div style={{ 
               background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)', borderRadius: '12px', padding: '20px',
@@ -149,7 +139,9 @@ export default function CommunityDatabasePage() {
       setLoading(true);
       setError(null);
       try {
-        const backendScams = (await saasService.getScamReports()) || [];
+        // The endpoint is paginated, so the rows are under `results`.
+        const data = await saasService.getScamReports();
+        const backendScams = Array.isArray(data) ? data : (data?.results || []);
 
         // Reports are shown exactly as submitted. This list used to be padded
         // with four invented entries "to keep database looking rich", and the
@@ -169,7 +161,9 @@ export default function CommunityDatabasePage() {
               ? 'Confirmed Threat'
               : s.status === 'investigating'
                 ? 'Investigating'
-                : 'Pending Verification',
+                : s.status === 'false_positive'
+                  ? 'Marked Not a Scam'
+                  : 'Pending Verification',
           description: s.description || 'No further detail was submitted with this report.',
         }));
 
@@ -210,9 +204,9 @@ export default function CommunityDatabasePage() {
     <div className="dash-page">
       <div className="dash-header" style={{ marginBottom: '32px' }}>
         <div>
-          <h1 className="dash-title" style={{ fontSize: '32px', marginBottom: '8px' }}>Global Scam Database</h1>
+          <h1 className="dash-title" style={{ fontSize: '32px', marginBottom: '8px' }}>Scam Reports</h1>
           <p className="dash-subtitle" style={{ fontSize: '15px', maxWidth: '800px', lineHeight: 1.5 }}>
-            Access our community-driven database of the latest phishing campaigns, smishing texts, and social engineering scams reported worldwide.
+            The scam reports you have submitted, and where each one is in review. Staff accounts see every report.
           </p>
         </div>
       </div>
@@ -221,7 +215,7 @@ export default function CommunityDatabasePage() {
         
         {/* Stats Row */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}>
-          <StatCard icon={ShieldAlert} value={loading ? '—' : summary.total.toLocaleString()} label="Reports in the database" color="var(--sev-low)" />
+          <StatCard icon={ShieldAlert} value={loading ? '—' : summary.total.toLocaleString()} label="Reports" color="var(--sev-low)" />
           <StatCard icon={Users} value={loading ? '—' : summary.confirmed.toLocaleString()} label="Confirmed threats" color="var(--accent-violet)" />
           <StatCard icon={TrendingUp} value={loading ? '—' : summary.topType} label="Most reported category" color="var(--sev-critical)" />
         </div>
@@ -235,7 +229,7 @@ export default function CommunityDatabasePage() {
               <Search style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} size={20} />
               <input 
                 type="text" 
-                placeholder="Search database by keyword, phone number, or URL..." 
+                placeholder="Search reports by keyword, phone number, or URL..." 
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 style={{ 
@@ -278,10 +272,10 @@ export default function CommunityDatabasePage() {
                        {loading
                          ? 'Loading reports…'
                          : error
-                           ? (error.message || 'Could not load the report database.')
+                           ? (error.message || 'Could not load your reports.')
                            : search.trim()
                              ? `No results found for "${search}"`
-                             : 'No scam reports have been submitted yet. Be the first — use the Report a Scam page.'}
+                             : 'You have not submitted any scam reports yet. Use the Report a Scam page to add one.'}
                      </td>
                    </tr>
                 ) : (

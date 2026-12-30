@@ -60,6 +60,18 @@ export default function FileScannerPage() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  // Only a completed VirusTotal lookup supports a verdict. Without one the
+  // backend knows the file's extension and nothing else.
+  const lookedUp = Boolean(result?.sandboxStatus?.startsWith('VirusTotal verified'));
+  const tone = !result ? null
+    : result.isDangerous ? { color: '#EF4444', rgb: '239,68,68' }
+      : lookedUp && result.risk_level === 'Low' ? { color: '#3EB649', rgb: '62,182,73' }
+        : { color: '#FBBF24', rgb: '251,191,36' };
+  const verdict = !result ? ''
+    : lookedUp
+      ? (result.isDangerous ? 'Flagged by VirusTotal engines' : 'No engine called this file malicious')
+      : (result.isDangerous ? 'High-risk file type, not scanned' : 'No verdict');
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32, paddingBottom: 40, maxWidth: 900, margin: '0 auto' }}>
       
@@ -69,12 +81,12 @@ export default function FileScannerPage() {
           <File size={40} color="var(--accent)" /> File Reputation Scanner
         </h1>
         {/* Describes what the backend does: SHA-256 the upload and look the hash
-            up against VirusTotal's engines. Nothing is executed anywhere, and
-            claiming otherwise would misrepresent the verdict's strength. */}
+            up on VirusTotal. Nothing is executed anywhere, and claiming
+            otherwise would misrepresent the verdict's strength. */}
         <p className="page-subtitle" style={{ maxWidth: 620, margin: '0 auto' }}>
-          Upload a file up to 50&nbsp;MB. We compute its SHA-256 fingerprint and check that against
-          VirusTotal&apos;s multi-engine reputation database. The file is never executed, and a hash
-          nobody has seen before is reported as unknown rather than clean.
+          Upload a file up to {formatBytes(MAX_UPLOAD_BYTES)}. We work out its SHA-256 fingerprint and look that up on
+          VirusTotal. The file is never run. If VirusTotal has not seen it, or cannot be reached, we
+          can only check the file type and say so.
         </p>
       </div>
 
@@ -164,7 +176,7 @@ export default function FileScannerPage() {
         <div className="glass-card" style={{ padding: 48, textAlign: 'center' }} role="status" aria-live="polite">
           <h3 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Checking reputation…</h3>
           <p style={{ color: 'var(--text-secondary)', marginBottom: 32 }}>
-            Hashing {file.name} and querying the engine database.
+            Working out the fingerprint of {file.name} and looking it up on VirusTotal.
           </p>
 
           <div
@@ -181,15 +193,15 @@ export default function FileScannerPage() {
       )}
 
       {result && (
-        <div className="glass-card" style={{ padding: 32, animation: 'fadeIn 0.5s ease', border: result.isDangerous ? '1px solid rgba(239,68,68,0.3)' : '1px solid rgba(62,182,73,0.3)' }}>
+        <div className="glass-card" style={{ padding: 32, animation: 'fadeIn 0.5s ease', border: `1px solid rgba(${tone.rgb},0.3)` }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 32 }}>
             <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
-              <div style={{ width: 80, height: 80, borderRadius: '50%', background: result.isDangerous ? 'rgba(239,68,68,0.1)' : 'rgba(62,182,73,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: result.isDangerous ? '#EF4444' : '#3EB649' }}>
-                {result.isDangerous ? <AlertTriangle size={40} /> : <ShieldCheck size={40} />}
+              <div style={{ width: 80, height: 80, borderRadius: '50%', background: `rgba(${tone.rgb},0.1)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: tone.color }}>
+                {lookedUp && result.risk_level === 'Low' ? <ShieldCheck size={40} /> : <AlertTriangle size={40} />}
               </div>
               <div>
-                <h2 style={{ fontSize: 28, fontWeight: 800, color: result.isDangerous ? '#EF4444' : '#3EB649', marginBottom: 4 }}>
-                  {result.isDangerous ? 'Malicious File Detected' : 'File appears clean'}
+                <h2 style={{ fontSize: 28, fontWeight: 800, color: tone.color, marginBottom: 4 }}>
+                  {verdict}
                 </h2>
                 <div style={{ fontSize: 16, color: 'var(--text-primary)' }}>{result.fileName} ({result.fileSize})</div>
               </div>
@@ -209,17 +221,17 @@ export default function FileScannerPage() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: 'var(--text-secondary)' }}>Engine Detections:</span>
-                  <span style={{ fontWeight: 600, color: result.isDangerous ? '#EF4444' : '#3EB649' }}>{result.detections} / {result.engines}</span>
+                  <span style={{ fontWeight: 600, color: tone.color }}>{lookedUp ? `${result.detections} / ${result.engines}` : 'Not available'}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-secondary)' }}>Sandbox Execution:</span>
+                  <span style={{ color: 'var(--text-secondary)' }}>VirusTotal lookup:</span>
                   <span style={{ fontWeight: 600 }}>{result.sandboxStatus}</span>
                 </div>
               </div>
             </div>
 
             <div style={{ background: 'var(--bg-secondary)', padding: 24, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-              <h4 style={{ fontSize: 12, textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 16 }}>File Signatures</h4>
+              <h4 style={{ fontSize: 12, textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: 1, marginBottom: 16 }}>File Fingerprint</h4>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <div>
                   <div style={{ color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>SHA-256 Hash:</div>
@@ -229,7 +241,7 @@ export default function FileScannerPage() {
                 </div>
                 {result.isDangerous && (
                   <div style={{ padding: 12, background: 'rgba(239,68,68,0.1)', borderLeft: '3px solid #EF4444', fontSize: 13, color: '#ffb3b3', marginTop: 8 }}>
-                    Do not execute this file on your host machine. Delete it immediately.
+                    Do not open this file unless you are sure where it came from.
                   </div>
                 )}
               </div>

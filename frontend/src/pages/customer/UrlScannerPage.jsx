@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckSquare, Globe, Lock, Unlock, AlertTriangle, Shield, Search } from 'lucide-react';
+import { Globe, Lock, Unlock, AlertTriangle, Shield, Search } from 'lucide-react';
 import { scanService } from '../../services/api';
 import InfoTooltip from '../../components/ui/InfoTooltip';
 import { validateUrl } from '../../utils/validation';
@@ -8,7 +8,6 @@ export default function UrlScannerPage() {
   const [urlInput, setUrlInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
-  const [checkedRecs, setCheckedRecs] = useState({});
   const [error, setError] = useState('');
 
   const handleScan = async (e) => {
@@ -29,14 +28,7 @@ export default function UrlScannerPage() {
 
     try {
       const res = await scanService.analyzeUrl({ url: urlInput.trim() });
-      const recList = (res.recommendations || []).map((text, i) => ({ id: `rec-${i}`, text }));
-      setResult({
-        ...res,
-        recommendations: recList.length > 0 ? recList : [
-          { id: 'rec-0', text: 'This URL appears safe based on domain age, SSL status, and threat databases.' }
-        ]
-      });
-      setCheckedRecs({});
+      setResult(res);
     } catch (err) {
       // The API layer turns a status code into a message that says what
       // actually happened. A blocking alert() reading "Server might be down"
@@ -62,9 +54,9 @@ export default function UrlScannerPage() {
       {/* Header */}
       <div style={{ marginTop: 16 }}>
         <h1 className="page-title" style={{ fontSize: 28, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Globe size={28} color="var(--accent)" /> Advanced URL & Website Scanner
+          <Globe size={28} color="var(--accent)" /> URL Scanner
         </h1>
-        <p className="page-subtitle">Checks the link for spoofed brands, look-alike spellings, risky domains and other phishing signs.</p>
+        <p className="page-subtitle">Checks the address for brand names, look-alike spellings, risky endings and other phishing signs. It does not open the page.</p>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: 28 }}>
@@ -114,7 +106,7 @@ export default function UrlScannerPage() {
                 onClick={() => { setUrlInput("https://www.paypal.com"); setError(''); }}
                 className="btn-pub btn-pub-ghost btn-pub-sm"
               >
-                Legitimate Site
+                PayPal's own address
               </button>
               <button
                 type="button"
@@ -122,16 +114,16 @@ export default function UrlScannerPage() {
                 className="btn-pub btn-pub-ghost btn-pub-sm"
                 style={{ color: '#EF4444', borderColor: 'rgba(239,68,68,0.3)' }}
               >
-                Phishing Site
+                Phishing-style address
               </button>
             </div>
           </form>
 
-          {/* Browser Address Bar Zone Preview */}
+          {/* What the rules read from the address */}
           {result && (
             <div className="glass-card slide-up-item" style={{ padding: 24 }}>
               <h4 className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-                <Globe size={14} style={{ color: 'var(--accent-purple)' }} /> ISOLATED SANDBOX PREVIEW
+                <Globe size={14} style={{ color: 'var(--accent-purple)' }} /> Link details
               </h4>
 
               <div style={{ 
@@ -150,10 +142,18 @@ export default function UrlScannerPage() {
                   {result.details.protocol === 'https' ? (
                     <div style={{ 
                       display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px', 
-                      background: 'rgba(62,182,73,0.06)', border: '1px solid rgba(62,182,73,0.3)', 
-                      color: 'var(--accent-green)', fontSize: 10, fontWeight: 900, borderRadius: 'var(--radius-sm)'
+                      background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', 
+                      color: 'var(--text-secondary)', fontSize: 10, fontWeight: 900, borderRadius: 'var(--radius-sm)'
                     }}>
-                      <Lock size={12} strokeWidth={2.5} /> SECURE
+                      <Lock size={12} strokeWidth={2.5} /> HTTPS
+                    </div>
+                  ) : result.details.protocol !== 'http' ? (
+                    <div style={{ 
+                      display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px', 
+                      background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', 
+                      color: 'var(--text-secondary)', fontSize: 10, fontWeight: 900, borderRadius: 'var(--radius-sm)'
+                    }}>
+                      <Globe size={12} strokeWidth={2.5} /> Not given
                     </div>
                   ) : (
                     <div style={{ 
@@ -162,7 +162,7 @@ export default function UrlScannerPage() {
                       color: '#EF4444', fontSize: 10, fontWeight: 900, borderRadius: 'var(--radius-sm)',
                       animation: 'pulseGlow 1.5s infinite'
                     }}>
-                      <Unlock size={12} strokeWidth={2.5} /> UNSECURE
+                      <Unlock size={12} strokeWidth={2.5} /> HTTP
                     </div>
                   )}
 
@@ -170,7 +170,9 @@ export default function UrlScannerPage() {
                     flex: 1, background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', 
                     borderRadius: 'var(--radius-sm)', padding: '8px 12px', fontSize: 13 
                   }}>
-                    <span style={{ color: 'var(--text-muted)' }}>{result.details.protocol}://</span>
+                    {['http', 'https'].includes(result.details.protocol) && (
+                      <span style={{ color: 'var(--text-muted)' }}>{result.details.protocol}://</span>
+                    )}
                     <span style={{ color: result.details.brand_spoofing ? '#EF4444' : 'var(--text-primary)', fontWeight: 800 }}>
                       {result.details.domain}
                     </span>
@@ -194,16 +196,16 @@ export default function UrlScannerPage() {
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <span className="form-label" style={{ fontSize: 10 }}>Brand Safety</span>
+                    <span className="form-label" style={{ fontSize: 10 }}>Brand Check</span>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: 'var(--text-secondary)' }}>Visual Spoofing:</span>
+                        <span style={{ color: 'var(--text-secondary)' }}>Brand name misuse:</span>
                         {result.details.brand_spoofing ? (
                           <strong style={{ color: '#EF4444', display: 'flex', alignItems: 'center', gap: 4 }}>
                             <AlertTriangle size={12} /> {result.details.spoofed_brand || 'Detected'}
                           </strong>
                         ) : (
-                          <strong style={{ color: 'var(--accent-green)' }}>Clean</strong>
+                          <strong style={{ color: 'var(--text-primary)' }}>None found</strong>
                         )}
                       </div>
                     </div>
@@ -223,7 +225,7 @@ export default function UrlScannerPage() {
                 <div className="form-label" style={{ width: '100%', textAlign: 'left' }}>
                   <InfoTooltip 
                     title="Risk Score Calculation"
-                    content="The Risk Score (0-100) is derived from multiple factors: domain age, SSL validity, known blacklists, visual brand spoofing detection, and heuristic pattern matching. Scores above 75 are considered Critical threats."
+                    content="Each rule that matches adds points, up to 100. The rules read the address only. They do not open the page. 80 and above is Critical."
                   >
                     Risk Assessment
                   </InfoTooltip>
@@ -248,19 +250,30 @@ export default function UrlScannerPage() {
                 </div>
 
                 <span className={`badge ${result.risk_level === 'Critical' ? 'badge-critical' : result.risk_level === 'High' ? 'badge-high' : result.risk_level === 'Medium' ? 'badge-medium' : 'badge-low'}`}>
-                  {result.risk_level} Threat
+                  {result.risk_level} Risk
                 </span>
               </div>
 
-              {/* Threat Indicators */}
+              {/* The backend's advice. On a low score this is the line that says
+                  finding nothing is not a guarantee. */}
+              {result.recommendations?.length > 0 && (
+                <div className="glass-card" style={{ padding: 24 }}>
+                  <h4 className="form-label" style={{ marginBottom: 16 }}>What to do</h4>
+                  <ul style={{ paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12, color: 'var(--text-secondary)' }}>
+                    {result.recommendations.map((text) => <li key={text}>{text}</li>)}
+                  </ul>
+                </div>
+              )}
+
+              {/* Rules that matched */}
               {result.threat_indicators.length > 0 && (
                 <div className="glass-card" style={{ padding: 24 }}>
                   <h4 className="form-label" style={{ marginBottom: 16 }}>
                     <InfoTooltip 
-                      title="Indicators of Compromise"
-                      content="These are the specific flags triggered during our deep analysis. High and Critical severity indicators strongly correlate with active phishing or malware distribution."
+                      title="Matched Rules"
+                      content="These are the rules the address matched, with the points each one added to the score."
                     >
-                      Detected Vulnerabilities
+                      Rules That Matched
                     </InfoTooltip>
                   </h4>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -268,7 +281,9 @@ export default function UrlScannerPage() {
                       <div key={idx} style={{ padding: 12, background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
                           <strong style={{ fontSize: 13, color: 'var(--text-primary)' }}>{ind.type}</strong>
-                          <span style={{ fontSize: 10, fontWeight: 800, color: getDialColor(ind.severity) }}>{ind.severity.toUpperCase()}</span>
+                          <span style={{ fontSize: 10, fontWeight: 800, color: getDialColor(ind.severity) }}>
+                            {ind.severity.toUpperCase()}{ind.points != null && ` · +${ind.points}`}
+                          </span>
                         </div>
                         <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{ind.description}</p>
                       </div>
@@ -282,7 +297,7 @@ export default function UrlScannerPage() {
               <Shield size={48} style={{ color: 'var(--text-muted)', opacity: 0.5 }} />
               <div>
                 <h4 style={{ fontSize: 14, fontWeight: 800, textTransform: 'uppercase' }}>Waiting for Target</h4>
-                <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8, maxWidth: 220 }}>Enter a URL to perform a comprehensive security analysis.</p>
+                <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8, maxWidth: 220 }}>Enter a link to check its address against our rules.</p>
               </div>
             </div>
           )}

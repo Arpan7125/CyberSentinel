@@ -48,7 +48,7 @@ export default function PhoneScamPage() {
         url_or_email: result.number,
         description: reportDesc || 'Reported as spam/scam caller.'
       });
-      setReportSuccess('Thank you! This number has been reported to the community database.');
+      setReportSuccess('Thank you. Your report has been saved.');
       setShowReportModal(false);
       setReportDesc('');
       // Refresh phone analysis
@@ -62,7 +62,7 @@ export default function PhoneScamPage() {
   };
 
   const handleMarkSafe = () => {
-    setReportSuccess('Marked as safe in your local session feedback.');
+    setReportSuccess('Noted on this page only. Nothing was saved.');
   };
 
   return (
@@ -74,9 +74,9 @@ export default function PhoneScamPage() {
       {/* Header & Search */}
       <div style={{ textAlign: 'center', marginTop: 32 }}>
         <div style={{ fontSize: 48, marginBottom: 16 }}><Smartphone size={48} color="var(--accent)" /></div>
-        <h1 className="page-title" style={{ fontSize: 32 }}>Phone Scam Intelligence</h1>
+        <h1 className="page-title" style={{ fontSize: 32 }}>Phone Number Lookup</h1>
         <p className="page-subtitle" style={{ maxWidth: 600, margin: '0 auto 32px' }}>
-          Search our global community database to identify unknown callers, robocalls, and active phone scams.
+          See a number's country, carrier and line type, and any reports CyberSentinel users have made about it.
         </p>
 
         <form onSubmit={handleSearch} style={{ display: 'flex', gap: 12, maxWidth: 600, margin: '0 auto' }}>
@@ -108,7 +108,7 @@ export default function PhoneScamPage() {
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 24 }}>
               <div>
-                <div style={{ fontSize: 14, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 }}>Intelligence Report For</div>
+                <div style={{ fontSize: 14, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 }}>Lookup Result For</div>
                 <h2 style={{ fontSize: 36, fontWeight: 800, fontFamily: 'var(--font-mono)', letterSpacing: 2 }}>{result.number}</h2>
                 <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
                   <span style={{ padding: '4px 12px', background: 'var(--bg-tertiary)', borderRadius: 20, fontSize: 13 }}> {result.country}</span>
@@ -128,7 +128,7 @@ export default function PhoneScamPage() {
               
               {/* AI Assessment */}
               <div>
-                <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}> AI Behavioral Assessment</h3>
+                <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}> Assessment</h3>
                 <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-secondary)' }}>{result.aiAssessment}</p>
                 <div style={{ marginTop: 24, padding: 16, background: 'rgba(255,55,95,0.05)', border: '1px solid rgba(255,55,95,0.2)', borderRadius: 8 }}>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>Community Flags</div>
@@ -185,6 +185,7 @@ export default function PhoneScamPage() {
             <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 12 }}>Report {result?.number}</h3>
             <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 20 }}>
               Provide details about the call (e.g. impersonating bank, asking for OTP, robocall).
+              Anyone who looks up this number can see your username and the start of your report.
             </p>
             <textarea
               placeholder="Describe the scam or call behavior..."
@@ -202,11 +203,11 @@ export default function PhoneScamPage() {
         </div>
       )}
 
-      {/* Global Intel Map visual filler */}
+      {/* Empty state */}
       {!result && !isSearching && (
         <div style={{ textAlign: 'center', opacity: 0.5, marginTop: 40 }}>
           <div style={{ fontSize: 48, marginBottom: 16 }}></div>
-          <p style={{ color: 'var(--text-secondary)', maxWidth: 400, margin: '0 auto' }}>Our global telemetry network processes over 1.2 million spam calls daily to keep our threat database updated.</p>
+          <p style={{ color: 'var(--text-secondary)', maxWidth: 400, margin: '0 auto' }}>Enter a number above to look it up. No reports about a number does not mean it is safe.</p>
         </div>
       )}
 

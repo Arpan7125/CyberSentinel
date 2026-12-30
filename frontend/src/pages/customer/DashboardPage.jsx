@@ -46,10 +46,10 @@ export default function DashboardPage() {
   } = useApiData(() => insightsService.insights(30), []);
 
   const TOUR_STEPS = [
-    { targetId: 'tour-health-score', title: 'Posture Score', content: 'This score gives you a quick overview of your overall security health across all connected accounts.' },
-    { targetId: 'tour-threat-map', title: 'Live Threat Intel', content: 'A real-time feed of scan activity across the platform, streamed over WebSocket as it happens.' },
-    { targetId: 'tour-ai-recs', title: 'AI Recommendations', content: 'The system will automatically suggest critical security actions here if any vulnerabilities are found.' },
-    { targetId: 'tour-email-scan', title: 'Quick Scanners', content: 'Use this button to quickly scan suspicious emails directly from your dashboard.' }
+    { targetId: 'tour-health-score', title: 'Posture Score', content: '100 minus the average risk score of your scans. It says nothing about accounts or devices you have not scanned.' },
+    { targetId: 'tour-threat-map', title: 'Threat Map', content: 'An illustration that plays sample events. New scans on CyberSentinel are added as they happen, but the places shown are not real.' },
+    { targetId: 'tour-ai-recs', title: 'Recommendations', content: 'Suggestions based on your own scan history.' },
+    { targetId: 'tour-email-scan', title: 'Email Scanner', content: 'Opens the email page, where you can connect Gmail and scan recent messages.' }
   ];
 
   useEffect(() => {
@@ -92,7 +92,7 @@ export default function DashboardPage() {
 
   const timelineItems = (stats?.recent_scans || []).map((scan) => ({
     title: `${scan.scan_type} scan — ${scan.risk_level} risk`,
-    desc: scan.risk_level === 'Low' ? 'No significant threats detected.' : `Risk score ${scan.risk_score}%.`,
+    desc: scan.risk_level === 'Low' ? 'Few or no warning signs found.' : `Risk score ${scan.risk_score}%.`,
     time: new Date(scan.created_at).toLocaleString(),
     active: scan.risk_level === 'Critical' || scan.risk_level === 'High',
   }));
@@ -123,7 +123,7 @@ export default function DashboardPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
         <div>
           <h1 className="page-title" style={{ fontSize: 28, marginBottom: 8 }}>Overview</h1>
-          <p className="page-subtitle" style={{ fontSize: 14 }}>Welcome back, {user?.first_name || user?.username || 'User'}. Here is your digital security posture.</p>
+          <p className="page-subtitle" style={{ fontSize: 14 }}>Welcome back, {user?.first_name || user?.username || 'User'}. Here is a summary of your scans.</p>
         </div>
         <div style={{ display: 'flex', gap: 12 }}>
           <button id="tour-email-scan" className="btn-pub btn-pub-primary btn-pub-sm" onClick={() => navigate('/dashboard/email-scanner')} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -165,7 +165,7 @@ export default function DashboardPage() {
             </div>
             <div>
               <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--text-primary)', marginTop: 12 }}>{loading ? '--' : stats?.total_scans || 0}</div>
-              <div style={{ fontSize: 12, color: 'var(--accent-green)', marginTop: 4 }}>Across all engines</div>
+              <div style={{ fontSize: 12, color: 'var(--accent-green)', marginTop: 4 }}>Across all scanners</div>
             </div>
           </div>
           
@@ -176,7 +176,7 @@ export default function DashboardPage() {
             </div>
             <div>
               <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--accent-red)', marginTop: 12 }}>{loading ? '--' : stats?.total_threats || 0}</div>
-              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Identified by AI</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Scans not rated Low</div>
             </div>
           </div>
           
@@ -276,6 +276,9 @@ export default function DashboardPage() {
         {/* Threat Map */}
         <div id="tour-threat-map">
           <ThreatMap />
+          <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8 }}>
+            Illustration. Most events shown are samples and the places are not real. New scans on CyberSentinel are added as they happen.
+          </p>
         </div>
 
         {/* Connected Accounts */}
@@ -283,7 +286,7 @@ export default function DashboardPage() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <Lock size={20} color="var(--accent-purple)" />
-              <h3 style={{ fontSize: 15, fontWeight: 700 }}>Monitored Accounts</h3>
+              <h3 style={{ fontSize: 15, fontWeight: 700 }}>Connected Accounts</h3>
             </div>
             <Link to="/dashboard/integrations" style={{ fontSize: 12, color: 'var(--accent)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
               Manage <Settings size={12} />

@@ -80,7 +80,7 @@ export default function TicketsPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <h1 className="page-title">Support Tickets</h1>
-          <p className="page-subtitle">Submit incident tickets directly to security customer service managers</p>
+          <p className="page-subtitle">Send a support ticket and read the replies</p>
         </div>
         <button
           className="btn-pub btn-pub-primary btn-pub-sm"

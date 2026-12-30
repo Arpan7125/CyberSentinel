@@ -70,7 +70,7 @@ export default function ScreenshotAnalyzerPage() {
           critical: res.risk_score > 50
         })) : [],
         extractedText: res.extracted_text,
-        aiSummary: res.ai_summary || `OCR successfully extracted the text from the image. Threat assessment classified this content as ${res.risk_level} risk with a score of ${res.risk_score}%.`
+        aiSummary: `We read the text in the image and rated it ${res.risk_level} risk, with a score of ${res.risk_score} out of 100.`
       });
     } catch (err) {
       setError(err.message || 'Failed to analyze that screenshot.');
@@ -82,8 +82,8 @@ export default function ScreenshotAnalyzerPage() {
   return (
     <div className="analyzer-page">
       <div className="analyzer-header">
-        <h1>Visual AI Screenshot Analysis</h1>
-        <p>Upload a screenshot of a suspicious email, text message, or website. Our AI vision model will extract text and identify visual spoofing attempts.</p>
+        <h1>Screenshot Scanner</h1>
+        <p>Upload a screenshot of a suspicious email, text message, or website. We read the text in it, then check that text for scam wording and links. The picture itself is not judged.</p>
       </div>
 
       <div className="analyzer-content">
@@ -158,14 +158,14 @@ export default function ScreenshotAnalyzerPage() {
             onClick={analyzeScreenshot}
             disabled={!file || analyzing}
           >
-            {analyzing ? 'Analyzing with Vision AI...' : 'Analyze Screenshot'}
+            {analyzing ? 'Analyzing...' : 'Analyze Screenshot'}
           </button>
         </div>
 
         {analyzing && (
           <div className="analyzer-loading">
             <div className="spinner"></div>
-            <p>Running OCR and visual heuristics...</p>
+            <p>Reading the text and checking it...</p>
           </div>
         )}
 
@@ -183,7 +183,7 @@ export default function ScreenshotAnalyzerPage() {
                     {result.riskLevel} Risk
                   </span>
                 </h2>
-                <p style={{ color: 'var(--text-secondary)' }}>Our Vision AI has completed its assessment.</p>
+                <p style={{ color: 'var(--text-secondary)' }}>Based only on the text found in the image.</p>
               </div>
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: 36, fontWeight: 800, color: result.score > 80 ? '#FF453A' : '#32D74B' }}>{result.score}/100</div>
@@ -193,12 +193,12 @@ export default function ScreenshotAnalyzerPage() {
 
             <div style={{ background: 'var(--bg-secondary)', padding: 20, borderRadius: 8, marginBottom: 24, border: '1px solid var(--border-subtle)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, fontWeight: 600, color: 'var(--accent)' }}>
-                <Shield size={18} /> AI Conclusion
+                <Shield size={18} /> Conclusion
               </div>
               <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-primary)' }}>{result.aiSummary}</p>
             </div>
 
-            <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 16 }}>Detected Anomalies</h3>
+            <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 16 }}>What We Found</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {result.findings.map((f, i) => (
                 <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: 16, background: 'rgba(255,69,58,0.05)', borderRadius: 8, border: '1px solid rgba(255,69,58,0.2)' }}>

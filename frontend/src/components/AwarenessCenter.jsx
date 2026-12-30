@@ -238,7 +238,7 @@ export default function AwarenessCenter() {
                 <div>
                   <h4 style={{ fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}>DECISION PENDING</h4>
                   <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8, maxWidth: 220, lineHeight: 1.6 }}>
-                    Evaluate sender DNS parameters and content language cues to submit your scan log verdict.
+                    Look at the sender and the wording, then choose your answer.
                   </p>
                 </div>
                 {selectedAnswer !== null && (
@@ -272,12 +272,12 @@ export default function AwarenessCenter() {
                     background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.25)',
                     color: '#EF4444', fontSize: 11, fontWeight: 850, borderRadius: 'var(--radius-sm)'
                   }}>
-                    <AlertTriangle size={16} /> DATA BREACH SIMULATION FLAG
+                    <AlertTriangle size={16} /> NOT QUITE
                   </div>
                 )}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <span className="form-label" style={{ fontSize: 10 }}>TELEMETRY ANALYSIS EXPLANATION</span>
+                  <span className="form-label" style={{ fontSize: 10 }}>EXPLANATION</span>
                   <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                     {currentQuestion.explanation}
                   </p>
@@ -335,7 +335,7 @@ export default function AwarenessCenter() {
           <div>
             <h3 style={{ fontSize: 24, fontWeight: 900 }}>SIMULATION REPORT RESOLVED</h3>
             <p style={{ fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginTop: 6 }}>
-              Threat profiling training logs are successfully compiled.
+              You have finished all the scenarios.
             </p>
           </div>
 

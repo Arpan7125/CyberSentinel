@@ -10,11 +10,12 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
-  UserX,
   Zap,
 } from 'lucide-react';
 import { integrationsService, saasService } from '../../services/api';
 
+// Made-up messages for people who have not connected Gmail. The page must say
+// they are samples wherever it shows them.
 const getSampleEmails = (userEmail = 'user@gmail.com') => [
   {
     id: 'msg-001',
@@ -27,14 +28,12 @@ const getSampleEmails = (userEmail = 'user@gmail.com') => [
     isPhishing: true,
     riskScore: 92,
     threatCategory: 'Phishing & Credential Theft',
-    malwareFamily: 'HTML/Phish.Agent.Gen',
-    threatPayload: `Credential Harvester Link: http://sec-update-auth-verify.com/verify-login?target=${encodeURIComponent(userEmail)}`,
     analysis: {
       spf: 'Fail',
       dkim: 'Fail',
       dmarc: 'Fail',
       urgency: 'High',
-      aiSummary: `CRITICAL THREAT: Phishing & Credential Harvesting attempt targeting ${userEmail}. Domain "sec-update-auth-verify.com" fails SPF, DKIM, and DMARC checks. Uses coercive urgency tactics to harvest login credentials.`,
+      aiSummary: `Sample phishing message addressed to ${userEmail}. Domain "sec-update-auth-verify.com" fails SPF, DKIM, and DMARC checks. It uses urgency to get you to enter your password.`,
     },
   },
   {
@@ -47,15 +46,13 @@ const getSampleEmails = (userEmail = 'user@gmail.com') => [
     date: '1 hour ago',
     isPhishing: false,
     riskScore: 8,
-    threatCategory: 'Clean & Verified',
-    malwareFamily: 'None (Clean)',
-    threatPayload: 'No malicious payload detected.',
+    threatCategory: 'Few or no signs',
     analysis: {
       spf: 'Pass',
       dkim: 'Pass',
       dmarc: 'Pass',
       urgency: 'Low',
-      aiSummary: `SAFE MESSAGE: Legitimate security alert from Google Accounts for ${userEmail}. Valid DKIM signature and official sending domain.`,
+      aiSummary: `Sample sign-in alert addressed to ${userEmail}. The sample passes SPF, DKIM and DMARC and comes from a Google address.`,
     },
   },
   {
@@ -68,36 +65,13 @@ const getSampleEmails = (userEmail = 'user@gmail.com') => [
     date: '3 hours ago',
     isPhishing: true,
     riskScore: 88,
-    threatCategory: 'Trojan Malware & Invoice Fraud',
-    malwareFamily: 'Trojan.Win32.DocDropper.JS',
-    threatPayload: 'Executable Attachment: Invoice-INV-88391.pdf.exe (Contains embedded malicious script)',
+    threatCategory: 'Invoice Fraud',
     analysis: {
       spf: 'Fail',
       dkim: 'SoftFail',
       dmarc: 'Fail',
       urgency: 'High',
-      aiSummary: `HIGH RISK MALWARE: Invoice Fraud & Malicious Trojan Attachment targeting ${userEmail}. Contains double-extension executable designed to drop credential-stealing malware.`,
-    },
-  },
-  {
-    id: 'msg-004',
-    sender: 'CyberSentinel Security Digest',
-    email: 'alerts@cybersentinel.io',
-    recipient: userEmail,
-    subject: 'Weekly Threat Intelligence & Account Health Report',
-    snippet: `Your mailbox protection for ${userEmail} is Active. 4 active threats were blocked this week. Click to read the summary report.`,
-    date: 'Yesterday',
-    isPhishing: false,
-    riskScore: 4,
-    threatCategory: 'Clean & Verified',
-    malwareFamily: 'None (Clean)',
-    threatPayload: 'No malicious payload detected.',
-    analysis: {
-      spf: 'Pass',
-      dkim: 'Pass',
-      dmarc: 'Pass',
-      urgency: 'Low',
-      aiSummary: `SAFE MESSAGE: Official CyberSentinel automated threat digest for ${userEmail}. Fully authenticated headers.`,
+      aiSummary: `Sample invoice scam addressed to ${userEmail}. It threatens legal action to get you to open an attachment.`,
     },
   },
 ];
@@ -111,6 +85,8 @@ export default function EmailProtectionPage() {
   const [loading, setLoading] = useState(false);
   const [connectError, setConnectError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  // Why samples are on screen, or '' when the messages came from Gmail.
+  const [sampleReason, setSampleReason] = useState('');
 
   const [isEditingMail, setIsEditingMail] = useState(false);
 
@@ -120,6 +96,7 @@ export default function EmailProtectionPage() {
     try {
       const res = await integrationsService.importGmail();
       const backendEmails = res.emails || [];
+      setSampleReason('');
 
       if (backendEmails.length > 0) {
         const mapped = backendEmails.map((e) => {
@@ -135,20 +112,17 @@ export default function EmailProtectionPage() {
             recipient: activeEmail,
             subject: e.subject,
             snippet: e.body_snippet,
-            date: 'Just now',
+            date: '',
             isPhishing: isThreat,
             riskScore: e.risk_score,
-            threatCategory: isThreat ? (e.risk_score > 85 ? 'Phishing & Credential Theft' : 'Suspicious Sender') : 'Clean & Verified',
-            malwareFamily: isThreat ? (e.risk_score > 85 ? 'HTML/Phish.Agent.Gen' : 'Generic.Heuristic.Threat') : 'None (Clean)',
-            threatPayload: isThreat ? 'Detected unverified links / spoofed headers' : 'No payload detected',
+            threatCategory: `${e.risk_level} risk`,
             analysis: {
               spf: e.spf || 'Unavailable',
               dkim: e.dkim || 'Unavailable',
               dmarc: e.dmarc || 'Unavailable',
-              urgency: e.risk_score > 75 ? 'High' : 'Low',
               aiSummary: e.threat_indicators?.length
                 ? e.threat_indicators.map((ind) => ind.description).join(' ')
-                : 'No threat indicators detected in this message.',
+                : 'No warning signs were found in this message.',
             },
           };
         });
@@ -156,12 +130,11 @@ export default function EmailProtectionPage() {
         setEmails(mapped);
         setSelectedEmail(mapped[0]);
       } else {
-        const sampleList = getSampleEmails(activeEmail);
-        setEmails(sampleList);
-        setSelectedEmail(sampleList[0]);
+        setEmails([]);
+        setSelectedEmail(null);
       }
     } catch (err) {
-      console.warn('Gmail API import fallback to sample threat items:', err);
+      setSampleReason(err.message || 'Could not read your Gmail inbox.');
       const sampleList = getSampleEmails(activeEmail);
       setEmails(sampleList);
       setSelectedEmail(sampleList[0]);
@@ -208,7 +181,7 @@ export default function EmailProtectionPage() {
       const { auth_url } = await integrationsService.startOAuth(gmail.id);
       window.location.href = auth_url;
     } catch (err) {
-      setConnectError(err.data?.error || err.message || 'Google OAuth is restricted to approved accounts. Use Instant Mail ID Connection below.');
+      setConnectError(err.data?.error || err.message || 'Could not start the Google sign-in. You can look at sample messages instead.');
       setLoading(false);
     }
   };
@@ -222,15 +195,7 @@ export default function EmailProtectionPage() {
     fetchEmails(targetEmail);
   };
 
-  const [blockedSenders, setBlockedSenders] = useState([]);
   const [actionStatus, setActionStatus] = useState('');
-
-  const handleBlockSender = () => {
-    if (!selectedEmail) return;
-    setBlockedSenders((prev) => [...prev, selectedEmail.email]);
-    setActionStatus(`Sender <${selectedEmail.email}> has been blocked.`);
-    setTimeout(() => setActionStatus(''), 4000);
-  };
 
   const handleReportScam = async () => {
     if (!selectedEmail) return;
@@ -239,9 +204,9 @@ export default function EmailProtectionPage() {
         url_or_email: selectedEmail.email,
         description: `Suspicious Email: ${selectedEmail.subject}\n\nSnippet: ${selectedEmail.snippet}`,
       });
-      setActionStatus(`Reported <${selectedEmail.email}> to community database.`);
+      setActionStatus(`Report about <${selectedEmail.email}> saved.`);
     } catch (err) {
-      setActionStatus(`Reported <${selectedEmail.email}> locally.`);
+      setActionStatus(err.message || 'The report could not be saved.');
     }
     setTimeout(() => setActionStatus(''), 4000);
   };
@@ -249,7 +214,8 @@ export default function EmailProtectionPage() {
   const handleDownloadReport = () => {
     if (!selectedEmail) return;
     const reportData = {
-      title: 'CyberSentinel Email Threat Forensic Report',
+      title: 'CyberSentinel Email Report',
+      isSampleMessage: Boolean(sampleReason),
       timestamp: new Date().toISOString(),
       emailDetails: {
         sender: selectedEmail.sender,
@@ -264,7 +230,7 @@ export default function EmailProtectionPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Forensic_Report_${selectedEmail.id}.json`;
+    a.download = `Email_Report_${selectedEmail.id}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -289,10 +255,10 @@ export default function EmailProtectionPage() {
         </div>
 
         <h1 style={{ fontSize: 34, fontWeight: 800, letterSpacing: '-0.02em', marginBottom: 14, color: 'var(--text-primary)' }}>
-          Email Protection Center
+          Email Scanner
         </h1>
         <p style={{ fontSize: 17, color: 'var(--text-secondary)', maxWidth: 640, lineHeight: 1.65, marginBottom: 36 }}>
-          Connect your mail ID to analyze incoming messages for phishing, malicious attachments, spoofed senders, and brand impersonation using our AI heuristics engine.
+          Connect Gmail to check your five most recent inbox messages for scam wording, risky links and brand impersonation.
         </p>
 
         {/* Mail ID Connection Card */}
@@ -300,7 +266,7 @@ export default function EmailProtectionPage() {
           <form onSubmit={handleInstantConnect} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ textAlign: 'left' }}>
               <label style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8, display: 'block' }}>
-                Enter your Mail ID to connect:
+                Enter an email address to see sample messages. This does not connect to your mailbox:
               </label>
               <input
                 type="email"
@@ -325,7 +291,7 @@ export default function EmailProtectionPage() {
                 padding: '14px 24px', borderRadius: 10, border: 'none', cursor: 'pointer',
               }}
             >
-              <Zap size={18} /> Connect Mail ID & Start Protection
+              <Zap size={18} /> Show Sample Messages
             </button>
           </form>
 
@@ -359,7 +325,7 @@ export default function EmailProtectionPage() {
 
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13.5, color: 'var(--text-muted)', background: 'var(--bg-secondary)', padding: '8px 16px', borderRadius: 999, border: '1px solid var(--border-subtle)' }}>
           <Lock size={14} style={{ color: 'var(--accent-green)' }} />
-          Read-only OAuth access. CyberSentinel never stores or sells your private messages.
+          Read-only Gmail access. The sender, subject and text of scanned messages are saved in your scan history.
         </div>
       </div>
     );
@@ -373,7 +339,7 @@ export default function EmailProtectionPage() {
         {/* Header Bar */}
         <div style={{ padding: '20px 20px 16px 20px', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-secondary)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <h3 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>Protected Inbox</h3>
+            <h3 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>Scanned Messages</h3>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <button
                 onClick={() => fetchEmails(connectedUserEmail)}
@@ -384,7 +350,7 @@ export default function EmailProtectionPage() {
                 <RefreshCw size={15} style={{ animation: loading ? 'spin 1.5s linear infinite' : 'none' }} />
               </button>
               <span style={{ fontSize: 13, background: 'var(--accent-purple)', padding: '4px 12px', borderRadius: 999, color: '#ffffff', fontWeight: 700, letterSpacing: '0.02em' }}>
-                Active
+                {sampleReason ? 'Samples' : 'Gmail'}
               </span>
             </div>
           </div>
@@ -394,14 +360,14 @@ export default function EmailProtectionPage() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: 'var(--accent-green)' }}>
                 <ShieldCheck size={16} />
-                <span>Connected Mail ID</span>
+                <span>{sampleReason ? 'Sample messages for' : 'Gmail account'}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsEditingMail(!isEditingMail)}
                 style={{ background: 'none', border: 'none', color: '#0b57d0', fontSize: 12, fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}
               >
-                {isEditingMail ? 'Cancel' : 'Switch Mail ID'}
+                {isEditingMail ? 'Cancel' : 'Change address'}
               </button>
             </div>
             {!isEditingMail ? (
@@ -415,7 +381,7 @@ export default function EmailProtectionPage() {
                   required
                   value={userEmailInput}
                   onChange={(e) => setUserEmailInput(e.target.value)}
-                  placeholder="Enter new mail ID..."
+                  placeholder="Enter an email address..."
                   style={{ flex: 1, padding: '6px 10px', fontSize: 12.5, borderRadius: 6, border: '1px solid var(--border-subtle)', background: 'var(--bg-tertiary)', color: 'var(--text-primary)', outline: 'none' }}
                 />
                 <button type="submit" className="btn-pub" style={{ padding: '6px 12px', fontSize: 12, borderRadius: 6, background: 'var(--accent)', color: '#ffffff', border: 'none', fontWeight: 700, cursor: 'pointer' }}>
@@ -425,6 +391,12 @@ export default function EmailProtectionPage() {
             )}
           </div>
 
+          {sampleReason && (
+            <p role="status" style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--text-secondary)', marginBottom: 14 }}>
+              <strong style={{ color: 'var(--text-primary)' }}>These are made-up samples, not your mail.</strong> {sampleReason}
+            </p>
+          )}
+
           {/* Search Bar */}
           <div style={{ position: 'relative' }}>
             <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
@@ -432,7 +404,7 @@ export default function EmailProtectionPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search verified emails..."
+              placeholder="Search messages..."
               style={{
                 width: '100%', padding: '10px 14px 10px 38px', fontSize: 14,
                 background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)',
@@ -447,14 +419,14 @@ export default function EmailProtectionPage() {
           {loading ? (
             <div style={{ padding: 48, textAlign: 'center', color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
               <RefreshCw size={28} style={{ animation: 'spin 1.5s linear infinite', color: 'var(--accent)' }} />
-              <span style={{ fontSize: 15, fontWeight: 600 }}>Scanning connected inbox ({connectedUserEmail})…</span>
+              <span style={{ fontSize: 15, fontWeight: 600 }}>Loading messages…</span>
             </div>
           ) : filteredEmails.length === 0 ? (
             <div style={{ padding: '48px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 14, color: 'var(--text-muted)' }}>
               <div style={{ display: 'grid', placeItems: 'center', width: 56, height: 56, borderRadius: '50%', background: 'var(--bg-tertiary)', color: 'var(--text-muted)' }}>
                 <Inbox size={28} aria-hidden="true" />
               </div>
-              <span style={{ fontSize: 14.5, lineHeight: 1.6, color: 'var(--text-secondary)' }}>No messages retrieved yet for {connectedUserEmail}.</span>
+              <span style={{ fontSize: 14.5, lineHeight: 1.6, color: 'var(--text-secondary)' }}>No inbox messages were found for {connectedUserEmail}.</span>
               <button className="btn-pub btn-pub-secondary btn-pub-sm" onClick={() => fetchEmails(connectedUserEmail)} disabled={loading} style={{ fontSize: 13.5, padding: '8px 16px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                 <RefreshCw size={14} /> Sync inbox
               </button>
@@ -509,7 +481,7 @@ export default function EmailProtectionPage() {
                   </div>
                 </div>
 
-                {/* AI Threat Classification Badge */}
+                {/* Risk badge */}
                 <div
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 18px', borderRadius: 999,
@@ -519,7 +491,7 @@ export default function EmailProtectionPage() {
                 >
                   {selectedEmail.isPhishing ? <ShieldAlert size={18} style={{ color: 'var(--accent-red)' }} /> : <ShieldCheck size={18} style={{ color: 'var(--accent-green)' }} />}
                   <span style={{ fontSize: 14.5, fontWeight: 800, color: selectedEmail.isPhishing ? 'var(--accent-red)' : 'var(--accent-green)' }}>
-                    {selectedEmail.isPhishing ? `Dangerous: ${selectedEmail.threatCategory || 'Threat Detected'}` : 'Safe Verified Message'}
+                    {sampleReason && 'Sample: '}{selectedEmail.isPhishing ? `Warning: ${selectedEmail.threatCategory}` : 'No strong warning signs'}
                   </span>
                 </div>
               </div>
@@ -539,11 +511,11 @@ export default function EmailProtectionPage() {
 
               {/* Advanced Threat Sidebar */}
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 20 }}>
-                {/* Virus & Malware Threat Classification Card */}
+                {/* Risk rating card */}
                 <div style={{ background: 'var(--bg-secondary)', border: `1px solid ${selectedEmail.isPhishing ? 'rgba(255,59,48,0.35)' : 'rgba(52,199,89,0.3)'}`, borderRadius: 12, padding: 20 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                     <h4 style={{ fontSize: 13, textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.06em', fontWeight: 700 }}>
-                      Virus & Threat Classification
+                      Risk Rating
                     </h4>
                     <span style={{ fontSize: 12, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: selectedEmail.isPhishing ? 'rgba(255,59,48,0.15)' : 'rgba(52,199,89,0.15)', color: selectedEmail.isPhishing ? 'var(--accent-red)' : 'var(--accent-green)' }}>
                       Risk: {selectedEmail.riskScore}/100
@@ -552,34 +524,19 @@ export default function EmailProtectionPage() {
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <div>
-                      <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>Threat Category:</span>
+                      <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>Rating:</span>
                       <div style={{ fontSize: 15, fontWeight: 800, color: selectedEmail.isPhishing ? 'var(--accent-red)' : 'var(--accent-green)', marginTop: 2 }}>
-                        {selectedEmail.threatCategory || (selectedEmail.isPhishing ? 'Phishing Threat' : 'Clean & Verified')}
+                        {selectedEmail.threatCategory}
                       </div>
                     </div>
 
-                    <div>
-                      <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>Virus / Malware Family:</span>
-                      <div style={{ fontSize: 14, fontFamily: 'var(--font-mono)', fontWeight: 700, color: selectedEmail.isPhishing ? 'var(--accent-purple)' : 'var(--text-secondary)', marginTop: 2 }}>
-                        {selectedEmail.malwareFamily || (selectedEmail.isPhishing ? 'HTML/Phish.Agent.Gen' : 'None (Clean)')}
-                      </div>
-                    </div>
-
-                    {selectedEmail.threatPayload && (
-                      <div style={{ background: 'var(--bg-tertiary)', padding: '10px 12px', borderRadius: 8, marginTop: 4 }}>
-                        <span style={{ fontSize: 11.5, textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700 }}>Detected Threat Payload:</span>
-                        <div style={{ fontSize: 12.5, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)', marginTop: 4, wordBreak: 'break-all' }}>
-                          {selectedEmail.threatPayload}
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </div>
 
-                {/* AI Analysis Box */}
+                {/* What the classifier found */}
                 <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', borderRadius: 12, padding: 20 }}>
                   <h4 style={{ fontSize: 13, textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.06em', marginBottom: 10, fontWeight: 700 }}>
-                    AI Threat Analysis
+                    What We Found
                   </h4>
                   <p style={{ fontSize: 14.5, lineHeight: 1.6, color: 'var(--text-primary)' }}>
                     {selectedEmail.analysis.aiSummary}
@@ -621,34 +578,21 @@ export default function EmailProtectionPage() {
                       {actionStatus}
                     </div>
                   )}
-                  <button
-                    className="btn-pub"
-                    style={{
-                      width: '100%', background: 'var(--accent-red)', color: '#ffffff',
-                      fontSize: 14.5, fontWeight: 700, padding: '12px 16px', borderRadius: 10, border: 'none',
-                      cursor: blockedSenders.includes(selectedEmail.email) ? 'not-allowed' : 'pointer',
-                      opacity: blockedSenders.includes(selectedEmail.email) ? 0.6 : 1,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                    }}
-                    onClick={handleBlockSender}
-                    disabled={blockedSenders.includes(selectedEmail.email)}
-                  >
-                    <UserX size={16} />
-                    {blockedSenders.includes(selectedEmail.email) ? 'Sender Blocked' : 'Block Sender'}
-                  </button>
-                  <button
-                    className="btn-pub btn-pub-ghost"
-                    style={{ width: '100%', fontSize: 14, fontWeight: 600, padding: '10px 16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
-                    onClick={handleReportScam}
-                  >
-                    <AlertOctagon size={16} /> Report Scam to Community
-                  </button>
+                  {!sampleReason && (
+                    <button
+                      className="btn-pub btn-pub-ghost"
+                      style={{ width: '100%', fontSize: 14, fontWeight: 600, padding: '10px 16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+                      onClick={handleReportScam}
+                    >
+                      <AlertOctagon size={16} /> Report as Scam
+                    </button>
+                  )}
                   <button
                     className="btn-pub btn-pub-secondary"
                     style={{ width: '100%', fontSize: 14, fontWeight: 600, padding: '10px 16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
                     onClick={handleDownloadReport}
                   >
-                    <Download size={16} /> Download Forensic Report
+                    <Download size={16} /> Download Report
                   </button>
                 </div>
               </div>
@@ -673,8 +617,8 @@ export default function EmailProtectionPage() {
 
             <p style={{ fontSize: 16, color: 'var(--text-secondary)', maxWidth: 540, lineHeight: 1.65 }}>
               {emails.length === 0
-                ? 'Sync your connected mailbox and CyberSentinel will scan each incoming message for phishing, domain spoofing, malicious links, and credential-harvesting patterns.'
-                : 'Choose a message from the left list to view its full threat analysis, authentication headers (SPF, DKIM, DMARC), and recommended security actions.'}
+                ? 'Sync to check your five most recent Gmail inbox messages for scam wording, risky links and requests for login details.'
+                : 'Choose a message from the left list to see its risk rating, what was found, and its SPF, DKIM and DMARC results.'}
             </p>
 
             {emails.length === 0 && (
@@ -684,7 +628,7 @@ export default function EmailProtectionPage() {
                     <ShieldCheck size={18} /> Phishing Detection
                   </div>
                   <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 6, lineHeight: 1.5 }}>
-                    Multi-factor threat heuristics analyze links, text, and sender behavior.
+                    A trained text model and a set of rules check the wording and links.
                   </p>
                 </div>
                 <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', borderRadius: 12, padding: 18, textAlign: 'left' }}>
@@ -692,7 +636,7 @@ export default function EmailProtectionPage() {
                     <CheckCircle2 size={18} /> Header Validation
                   </div>
                   <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 6, lineHeight: 1.5 }}>
-                    Instant verification of SPF, DKIM, and DMARC alignment records.
+                    Shows the SPF, DKIM and DMARC results Gmail recorded for each message.
                   </p>
                 </div>
               </div>

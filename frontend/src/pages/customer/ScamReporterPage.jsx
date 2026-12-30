@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Shield, CheckCircle, AlertTriangle, Radio, Zap,
   Globe, Mail, Phone, MessageSquare, ExternalLink, Clock,
-  TrendingUp, Database, Users, RefreshCw
+  Database, Users, RefreshCw
 } from 'lucide-react';
 import { saasService } from '../../services/api';
 
@@ -39,7 +39,7 @@ function timeAgo(dateStr) {
   return `${Math.floor(diff / 86400)}d ago`;
 }
 
-/* ── Live Feed Entry ─────────────────────────────────────────────── */
+/* ── Report Entry ─────────────────────────────────────────────── */
 function FeedEntry({ report, isNew }) {
   const type   = parseType(report.description);
   const title  = parseTitle(report.description);
@@ -188,18 +188,16 @@ export default function ScamReporterPage() {
       {/* ── Header ── */}
       <div className="dash-header" style={{ marginBottom: 24 }}>
         <div>
-          <h1 className="dash-title">Scam Intelligence Database</h1>
-          <p className="dash-subtitle">Submit threats and monitor live community reports in real-time</p>
+          <h1 className="dash-title">Report a Scam</h1>
+          <p className="dash-subtitle">Submit a report and follow the ones you have sent. Staff accounts see every report.</p>
         </div>
       </div>
 
       {/* ── Stats row ── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginBottom: 28 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 14, marginBottom: 28 }}>
         {[
-          { icon: Database,    label: 'Total Reports',   value: totalCount,                       color: 'var(--accent)' },
-          { icon: TrendingUp,  label: 'This Session',    value: newIds.size > 0 ? newIds.size : 0, color: '#FF9F0A' },
+          { icon: Database,    label: 'Reports',         value: totalCount,                       color: 'var(--accent)' },
           { icon: Shield,      label: 'Threat Types',    value: Object.keys(typeBreakdown).length, color: '#34C759' },
-          { icon: Users,       label: 'Community Watch', value: `${Math.max(1, Math.floor(totalCount * 1.4))}`,  color: '#AF52DE' },
         ].map(({ icon: Icon, label, value, color }) => (
           <div key={label} style={{
             background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
@@ -229,14 +227,14 @@ export default function ScamReporterPage() {
             </div>
             <div>
               <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)' }}>Report a Threat</div>
-              <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Your submission updates the live database instantly</div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Your report is saved for staff to review</div>
             </div>
           </div>
 
           {submitted && (
             <div style={{ margin: '16px 24px 0', padding: '12px 16px', background: 'rgba(52,199,89,0.1)', border: '1px solid rgba(52,199,89,0.3)', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
               <CheckCircle size={16} color="#34C759" />
-              <span style={{ fontSize: 13, color: '#34C759', fontWeight: 600 }}>Report submitted! Live feed updated.</span>
+              <span style={{ fontSize: 13, color: '#34C759', fontWeight: 600 }}>Report saved.</span>
             </div>
           )}
 
@@ -316,7 +314,7 @@ export default function ScamReporterPage() {
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9, padding: '10px 14px', background: 'rgba(52,199,89,0.07)', borderRadius: 9, border: '1px solid rgba(52,199,89,0.2)', marginBottom: 20 }}>
               <Shield size={14} color="#34C759" style={{ marginTop: 1, flexShrink: 0 }} />
               <span style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                Your report is anonymized before sharing. It immediately updates the live community threat database.
+                Your report is not anonymous. Staff can read it and see who sent it. If it contains a phone number, anyone who looks up that number can see your username and the first 100 characters.
               </span>
             </div>
 
@@ -332,12 +330,12 @@ export default function ScamReporterPage() {
                 transition: 'opacity 0.2s'
               }}
             >
-              {loading ? <><RefreshCw size={14} style={{ animation: 'spin 1s linear infinite' }} /> Submitting…</> : <><Zap size={14} /> Submit to Live Database</>}
+              {loading ? <><RefreshCw size={14} style={{ animation: 'spin 1s linear infinite' }} /> Submitting…</> : <><Zap size={14} /> Submit Report</>}
             </button>
           </form>
         </div>
 
-        {/* RIGHT — Live Feed */}
+        {/* RIGHT — Submitted reports */}
         <div style={{ background: 'var(--bg-secondary)', borderRadius: 16, border: '1px solid var(--border-subtle)', overflow: 'hidden', position: 'sticky', top: 20 }}>
           {/* Feed header */}
           <div style={{ padding: '16px 18px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -348,7 +346,7 @@ export default function ScamReporterPage() {
                 animation: isLive ? 'pulse-dot 1.5s infinite' : 'none'
               }} />
               <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '0.3px' }}>
-                LIVE THREAT FEED
+                SUBMITTED REPORTS
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -366,7 +364,7 @@ export default function ScamReporterPage() {
                   fontSize: 11, fontWeight: 700, cursor: 'pointer'
                 }}
               >
-                {isLive ? 'LIVE' : 'PAUSED'}
+                {isLive ? 'AUTO-REFRESH ON' : 'PAUSED'}
               </button>
             </div>
           </div>
@@ -393,7 +391,7 @@ export default function ScamReporterPage() {
           <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 520, overflowY: 'auto' }}>
             {reports.length === 0 ? (
               <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
-                No reports yet. Be the first to submit!
+                You have not submitted any reports yet.
               </div>
             ) : (
               reports.map(r => (
@@ -404,7 +402,7 @@ export default function ScamReporterPage() {
 
           {/* Footer */}
           <div style={{ padding: '10px 16px', borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Polling every 5s</span>
+            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{isLive ? 'Checks for changes every 5 seconds' : 'Auto-refresh is off'}</span>
             <button
               onClick={fetchReports}
               style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px 8px', borderRadius: 6 }}

@@ -161,7 +161,7 @@ export default function ProfilePage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 800 }}>
       <div>
         <h1 className="page-title">Profile Settings</h1>
-        <p className="page-subtitle">Manage personal node data credentials and verification metrics</p>
+        <p className="page-subtitle">Manage your contact details and password</p>
       </div>
 
       {status.message && (
@@ -185,7 +185,7 @@ export default function ProfilePage() {
             </div>
             <div>
               <h4 style={{ fontSize: 16, fontWeight: 700 }}>Profile Avatar</h4>
-              <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Standard generated cryptographic profile avatar badge</p>
+              <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Made from your initials</p>
             </div>
           </div>
 

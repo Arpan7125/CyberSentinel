@@ -1,14 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { integrationsService } from '../../services/api';
-import { CheckCircle2, Shield, Loader2, ArrowRight } from 'lucide-react';
+import { CheckCircle2, Shield, Loader2 } from 'lucide-react';
 
 const SYNC_STEPS = [
-  { id: 'auth', label: 'Verifying OAuth Token' },
-  { id: 'connect', label: 'Establishing Secure Connection' },
-  { id: 'download', label: 'Downloading Initial Metadata' },
-  { id: 'scan', label: 'Running Baseline Threat Scan' },
-  { id: 'complete', label: 'Finalizing' },
+  { id: 'connect', label: 'Confirming the connection with Google' },
+  { id: 'complete', label: 'Opening your messages' },
 ];
 
 export default function OAuthCallbackPage() {
@@ -42,10 +39,6 @@ export default function OAuthCallbackPage() {
 
     const processOAuth = async () => {
       try {
-        // Step 0: Auth
-        await new Promise(r => setTimeout(r, 800));
-        setCurrentStep(1);
-        
         // Exchange the code. The server verifies `state` against the pending
         // authorization it issued, then stores the provider tokens itself —
         // none of them come back to the browser, so there is nothing to put in
@@ -55,22 +48,9 @@ export default function OAuthCallbackPage() {
           localStorage.setItem('connected_gmail_email', res.email);
         }
         
-        // Step 1: Connect
-        await new Promise(r => setTimeout(r, 800));
-        setCurrentStep(2);
-        
-        // Step 2: Download
-        await new Promise(r => setTimeout(r, 800));
-        setCurrentStep(3);
-        
-        // Step 3: Scan
-        await new Promise(r => setTimeout(r, 800));
-        setCurrentStep(4);
-        
-        // Step 4: Complete
-        await new Promise(r => setTimeout(r, 400));
-        
-        // Redirect directly to email protection inbox
+        setCurrentStep(1);
+
+        // The email page runs the first scan when it opens.
         navigate('/dashboard/email-scanner', { replace: true });
         
       } catch (err) {
@@ -88,27 +68,24 @@ export default function OAuthCallbackPage() {
           <div style={{ color: '#FF3B30', marginBottom: 16, display: 'flex', justifyContent: 'center' }}>
             <Shield size={52} />
           </div>
-          <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 10, color: 'var(--text-primary)' }}>Google OAuth Restricted</h2>
+          <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 10, color: 'var(--text-primary)' }}>Gmail Was Not Connected</h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: 14.5, lineHeight: 1.6, marginBottom: 18 }}>
             {error}
           </p>
-          <div style={{ fontSize: 13, color: 'var(--text-muted)', background: 'var(--bg-tertiary)', padding: '12px 16px', borderRadius: 10, marginBottom: 24, textAlign: 'left', lineHeight: 1.5, border: '1px solid var(--border-subtle)' }}>
-            💡 <strong>Why this happens:</strong> Google OAuth requires a verified production App Secret in Google Cloud Console. You can connect your Mail ID directly without Google OAuth using our Instant Protection service below.
-          </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <button
               className="btn-pub"
               style={{ padding: '13px 22px', fontSize: 14.5, fontWeight: 700, borderRadius: 10, background: 'var(--accent)', color: '#ffffff', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
               onClick={() => navigate('/dashboard/email-scanner')}
             >
-              ⚡ Connect Mail ID Directly & Open Inbox
+              Open the Email Scanner
             </button>
             <button
               className="btn-pub btn-pub-secondary"
               style={{ padding: '11px 18px', fontSize: 13.5, fontWeight: 600, borderRadius: 8, background: 'transparent', color: 'var(--text-secondary)', border: '1px solid var(--border-subtle)', cursor: 'pointer' }}
               onClick={() => navigate('/dashboard/integrations')}
             >
-              Return to Integrations Marketplace
+              Return to Integrations
             </button>
           </div>
         </div>
@@ -123,15 +100,14 @@ export default function OAuthCallbackPage() {
           <div className="dash-icon-wrapper" style={{ background: 'rgba(175,82,222,0.1)', color: '#AF52DE', margin: '0 auto 16px auto', width: 64, height: 64 }}>
             <Shield size={32} />
           </div>
-          <h2 style={{ fontSize: 20, marginBottom: 8 }}>Securing Account</h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Please wait while we establish a secure connection and perform the initial threat scan.</p>
+          <h2 style={{ fontSize: 20, marginBottom: 8 }}>Connecting Your Account</h2>
+          <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Please wait while the connection is confirmed and saved.</p>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {SYNC_STEPS.map((step, index) => {
             const isCompleted = currentStep > index;
             const isCurrent = currentStep === index;
-            const isPending = currentStep < index;
 
             return (
               <div key={step.id} style={{ display: 'flex', alignItems: 'center', gap: 16 }}>

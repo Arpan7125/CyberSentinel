@@ -134,7 +134,7 @@ export default function IncidentInbox() {
       setReplyDraft(data.draft);
     } catch (err) {
       console.error(err);
-      setReplyDraft("Failed to generate AI response. Verify network connectivity.");
+      setReplyDraft("Could not load the template. Try again.");
     } finally {
       setGeneratingDraft(false);
     }
@@ -179,7 +179,7 @@ export default function IncidentInbox() {
             INCIDENT OPERATIONS INBOX
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-            Threat validation workspace // Real-time feed response logs
+            Your recent message scans and SMS alerts
           </p>
         </div>
         
@@ -190,7 +190,7 @@ export default function IncidentInbox() {
           style={{ padding: '8px 16px', borderRadius: 'var(--radius-sm)' }}
         >
           <span className="cta-btn-inner">
-            <span className="cta-btn-text" style={{ fontSize: 11 }}>REFRESH FEEDS</span>
+            <span className="cta-btn-text" style={{ fontSize: 11 }}>REFRESH</span>
           </span>
         </button>
       </div>
@@ -223,7 +223,7 @@ export default function IncidentInbox() {
               }}
             >
               <Mail size={12} />
-              GMAIL FEEDS
+              MESSAGE SCANS
             </button>
             <button
               onClick={() => { setActiveTab('sms'); setReplyDraft(''); }}
@@ -417,7 +417,7 @@ export default function IncidentInbox() {
               }}>
                 <AlertOctagon size={16} style={{ color: getRiskColor(selectedLog.risk_level) }} />
                 <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>
-                  Log flagged as <strong>{selectedLog.risk_level.toUpperCase()} RISK</strong>. Our ML models detected Urgency vectors and Spoofed URL structures.
+                  Log flagged as <strong>{selectedLog.risk_level.toUpperCase()} RISK</strong>. This rating comes from the message classifier.
                 </span>
               </div>
 
@@ -425,7 +425,7 @@ export default function IncidentInbox() {
               <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 28 }}>
                 <h3 style={{ fontSize: 13, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Sparkles size={14} style={{ color: 'var(--accent-orange)' }} />
-                  AI ASSISTANT RESPONSE DRAFTER
+                  REPLY TEMPLATES
                 </h3>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -467,7 +467,7 @@ export default function IncidentInbox() {
                     >
                       <span className="cta-btn-inner">
                         <span className="cta-btn-text" style={{ fontSize: 11 }}>
-                          {generatingDraft ? 'GENERATING DRAFT...' : 'GENERATE AI DRAFT'}
+                          {generatingDraft ? 'LOADING DRAFT...' : 'FILL IN TEMPLATE'}
                         </span>
                       </span>
                     </button>

@@ -35,28 +35,28 @@ export default function GuidelinesPage() {
               <div>
                 <h3 style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-accent)', marginBottom: 6 }}>📝 TEXT SCANNER</h3>
                 <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                  Paste email content, SMS messages, or chat transcripts into the input field. The AI natural language processor analyzes indicators like <strong>Urgency Tactics</strong>, <strong>Authority Impersonation</strong>, and <strong>Credential Harvesting requests</strong> to compute a threat risk coefficient from 0-100%.
+                  Paste email content, SMS messages, or chat transcripts into the input field. A trained text model and a set of rules look for <strong>urgency</strong>, <strong>requests for login details</strong>, <strong>payment demands</strong> and <strong>risky links</strong>, then give a score from 0 to 100.
                 </p>
               </div>
 
               <div>
                 <h3 style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-accent)', marginBottom: 6 }}>🔗 URL LINK SCANNER</h3>
                 <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                  Inspect suspicious URLs for security flags. Checks the domain age, searches for lookalike letters (Unicode homoglyphs), verifies top-level domain risk (e.g. <code>.xyz</code>, <code>.tk</code>), and extracts brand names to detect phishing pages mimicking PayPal, Netflix, or standard banking services.
+                  Checks the address only, and never opens the page. It looks for number-for-letter swaps, international letters, endings often used for spam (e.g. <code>.xyz</code>, <code>.tk</code>), and names such as PayPal or Netflix on domains we do not list as theirs. Finding nothing does not mean a link is safe.
                 </p>
               </div>
 
               <div>
                 <h3 style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-accent)', marginBottom: 6 }}>📸 SCREENSHOT OCR SCAN</h3>
                 <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                  Upload screenshots of doubtful login windows, email bodies, or text messages. The built-in Optical Character Recognition (OCR) system reads text elements straight from the image pixel coordinates and automatically pipes them through the AI threat scoring analyzer.
+                  Upload screenshots of doubtful login windows, email bodies, or text messages. Text recognition (OCR) reads the words in the image, and the text scanner checks them. Depending on how the server is set up, the image may be sent to OCR.space to be read.
                 </p>
               </div>
               
               <div>
                 <h3 style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-accent)', marginBottom: 6 }}>🧠 AWARENESS QUIZ</h3>
                 <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                  Enter the educational portal to practice identifying realistic phishing scripts. Each challenge presents a scenario, sender address, and body. Mark whether the instance is a scam or safe, and inspect highlighted threat coordinates with structural explanations.
+                  Enter the educational portal to practice identifying realistic phishing scripts. Each challenge presents a scenario, sender address, and body. Mark it as a scam or not, then read the explanation and the clues.
                 </p>
               </div>
             </div>
@@ -69,7 +69,7 @@ export default function GuidelinesPage() {
               GMAIL IMPORT INTEGRATION SETUP
             </h2>
             <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 16, lineHeight: 1.6 }}>
-              CyberSentinel integrates directly with the Gmail API to import and scan your inbox. To connect your live email feed:
+              CyberSentinel uses the Gmail API to read and scan your five most recent inbox messages. Whoever runs the server sets this up once:
             </p>
             
             <ol style={{ paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -86,13 +86,13 @@ export default function GuidelinesPage() {
                 Open the <strong>Credentials</strong> tab. Click <strong>Create Credentials</strong> and select <strong>OAuth Client ID</strong>. Set the Application Type to <strong>Web Application</strong>.
               </li>
               <li>
-                Add <code>http://localhost:5173</code> to the <strong>Authorized JavaScript Origins</strong> and <strong>Authorized Redirect URIs</strong> fields.
+                Add the site address to <strong>Authorized JavaScript Origins</strong>, and the server's <code>GOOGLE_OAUTH_REDIRECT_URI</code> value to <strong>Authorized Redirect URIs</strong>.
               </li>
               <li>
                 Click <strong>Create</strong> to retrieve your <strong>Client ID</strong> and <strong>Client Secret</strong>.
               </li>
               <li>
-                Enter your credentials in the <strong>Settings</strong> tab of this terminal, click the Google login prompt, and authenticate to sync your recent inbox.
+                Set them on the server as <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code>. Each user can then connect Gmail from <strong>Connected Accounts</strong>.
               </li>
             </ol>
             
@@ -105,7 +105,7 @@ export default function GuidelinesPage() {
               fontSize: 12.5,
               color: 'var(--text-secondary)'
             }}>
-              💡 <strong>Note:</strong> Gmail import requires a real connection — without configured Google OAuth credentials and a connected account, the <strong>Sync Gmail Messages</strong> button will show an honest "not connected" error rather than any placeholder data.
+              💡 <strong>Note:</strong> Until Gmail is connected, the email page shows made-up sample messages, marked as samples.
             </div>
           </div>
 
@@ -116,7 +116,7 @@ export default function GuidelinesPage() {
               TWILIO SMS INTEGRATION SETUP
             </h2>
             <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 16, lineHeight: 1.6 }}>
-              Receive instant SMS threat alerts on your mobile phone. CyberSentinel communicates with the Twilio SMS Gateway to dispatch threat dispatches.
+              After a message scan with a high score, you can choose to text a summary to a phone number. It is sent through your own Twilio account. Nothing is sent automatically.
             </p>
 
             <ol style={{ paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -130,10 +130,10 @@ export default function GuidelinesPage() {
                 Copy the <strong>Account SID</strong> and <strong>Auth Token</strong> credentials from your Twilio console homepage.
               </li>
               <li>
-                Open the <strong>Settings</strong> tab in this app and paste the Twilio credentials, target mobile number, and virtual phone number.
+                Save the SID, auth token and sending number to your account's integration settings. There is no form for this in the dashboard yet. It is done through the <code>/api/integrations/config/</code> endpoint.
               </li>
               <li>
-                Click save. Critical scans will now automatically push alert summaries to your phone!
+                Scan a message in the <strong>Message Analyzer</strong>. If it scores above 50, use <strong>Warn someone</strong> to send the text.
               </li>
             </ol>
             
@@ -146,7 +146,7 @@ export default function GuidelinesPage() {
               fontSize: 12.5,
               color: 'var(--text-secondary)'
             }}>
-              💡 <strong>Prototype Notice:</strong> If Twilio settings are left blank, SMS notifications will be outputted to the Django backend shell terminal in simulated developer mock mode.
+              💡 <strong>Note:</strong> If Twilio is not set up, no text is sent and the page tells you so.
             </div>
           </div>
 
@@ -190,11 +190,11 @@ export default function GuidelinesPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16, fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
               <div>
                 <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: 4 }}>Is my data secure?</strong>
-                All network requests are encrypted and authenticated via Token authorization. Saved scan records are restricted strictly to your account profile.
+                Other users cannot open your scan history. CyberSentinel staff can see saved scans, including the text you submitted.
               </div>
               <div>
-                <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: 4 }}>Are the AI models local?</strong>
-                Yes, the NLP heuristic engines run directly inside the Python backend, ensuring rapid responses without external privacy leaks.
+                <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: 4 }}>Does anything leave the server?</strong>
+                Message and link checks run on our server. Depending on how it is set up, screenshots may go to OCR.space, file fingerprints to VirusTotal, and phone numbers to a phone reputation service.
               </div>
             </div>
           </div>
